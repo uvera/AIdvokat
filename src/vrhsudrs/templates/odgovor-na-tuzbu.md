@@ -76,7 +76,7 @@ Tuženi **u celosti osporava** tužbeni zahtev, kako po osnovu tako i po visini.
 
 ## IV. Pravni stav tuženog
 
-{{ČLANOVI ZAKONA kako ih vraća get_law_article + praksa sa brojem predmeta}}
+{{ČLANOVI ZAKONA kako ih vraća get_law_article — kratko, bez spiska sudske prakse}}
 
 ## V. Predlog dokaza
 

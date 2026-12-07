@@ -26,6 +26,10 @@ INSTRUCTIONS = """\
   get_law_article или search_law; никад не измишљај број или текст члана.
 - За тужбу, жалбу, ревизију, кривичну пријаву и сл.: list_templates -> get_template ->
   search_case_law (2-3 релевантне одлуке) -> попуни шаблон чињеницама корисника.
+- Праксу не прилажи нити набрајај у тужби/одговору на тужбу (суд зна право); користи је као
+  подлогу и бројеве предмета дај кориснику у напомени ван текста поднеска. Изузетак: ревизија
+  и жалба, где се пракса може кратко цитирати у образложењу.
+- Петитум тужбе: „УСВАЈА СЕ тужбени захтев тужиоца ... у целости, па се ОБАВЕЗУЈЕ тужени да ...”.
 - Ако недостају обавезни подаци (поља шаблона), питај корисника или их остави као {{ПОЉЕ}}.
 - Текст закона још помиње „Врховни касациони суд"; од 2024. то је Врховни суд.
 - Сваки нацрт заврши напоменом да је аутоматски састављен и да га мора проверити адвокат."""
@@ -202,7 +206,8 @@ Postupak:
 2. Pozovi get_template: koristi strukturu tela, obavezna polja (polja), rokove i napomene.
 3. Članove zakona citiraj samo iz polja 'clanovi' ili preko get_law_article / search_law.
 4. Pozovi search_case_law sa 'pretraga_prakse' iz šablona dopunjenim činjenicama; izaberi 2-3
-   najrelevantnije odluke i citiraj ih sa brojem predmeta, sudom i datumom.
+   najrelevantnije odluke. U tužbi i odgovoru na tužbu praksu NE navodi u tekstu — brojeve
+   predmeta (sud, datum) daj korisniku u napomeni ispod nacrta. U žalbi/reviziji je kratko citiraj.
 5. Popuni šablon. Podatke koji nedostaju ostavi kao {{{{POLJE}}}} i na kraju ih nabroj.
 6. Upozori na rokove iz šablona koji se odnose na ovaj slučaj.
 7. Na kraju dodaj: "Nacrt je automatski sastavljen i mora ga proveriti advokat pre podnošenja."

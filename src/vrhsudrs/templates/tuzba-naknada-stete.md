@@ -15,7 +15,8 @@ napomene = [
   "Kamata na nematerijalnu štetu teče od dana presuđenja (presude prvog stepena), a na materijalnu od dana nastanka štete ili utvrđivanja visine (cene u vreme presuđenja, ZOO čl. 189 st. 2).",
   "Kod saobraćajnih nezgoda proveri da li je pre tužbe podnet odštetni zahtev osiguravaču (Zakon o obaveznom osiguranju u saobraćaju) — to je procesna pretpostavka za tužbu protiv osiguravača.",
   "Doprinos oštećenog (podeljena odgovornost, ZOO čl. 192) često umanjuje naknadu — u činjeničnom delu predupredi taj prigovor.",
-  "Za orijentacione iznose naknada koristi search_case_law (Vrhovni sud/VKS, Rev predmeti) — navedi brojeve predmeta, ne izmišljaj iznose.",
+  "Za orijentacione iznose naknada koristi search_case_law (Vrhovni sud/VKS, Rev predmeti) — to je podloga za tebe, ne ide u tužbu; brojeve predmeta navedi korisniku u napomeni van teksta tužbe.",
+  "Petitum počinje sa: USVAJA SE tužbeni zahtev tužioca ... u celosti, pa se OBAVEZUJE tuženi da ...",
 ]
 
 [[polja]]
@@ -90,7 +91,7 @@ obavezno = true
 
 ## III. Pravni osnov
 
-{{ČLANOVI ZOO kako ih vraća get_law_article (154, 155, 185, 189, 200 ...) + stav sudske prakse sa brojem predmeta}}
+{{ČLANOVI ZOO kako ih vraća get_law_article (154, 155, 185, 189, 200 ...) — kratko, bez spiska sudske prakse}}
 
 Tužilac zadržava pravo da tužbeni zahtev precizira nakon izvedenog dokaza veštačenjem.
 
@@ -98,7 +99,7 @@ Predlaže da sud donese
 
 ## P R E S U D U
 
-**OBAVEZUJE SE** tuženi {{TUZENI_IME}} da tužiocu {{TUZILAC_IME}} na ime naknade nematerijalne štete isplati:
+**USVAJA SE** tužbeni zahtev tužioca {{TUZILAC_IME}} u celosti, pa se **OBAVEZUJE** tuženi {{TUZENI_IME}} da tužiocu na ime naknade nematerijalne štete isplati:
 - za pretrpljene fizičke bolove iznos od {{IZNOS}} dinara,
 - za pretrpljeni strah iznos od {{IZNOS}} dinara,
 - za umanjenje životne aktivnosti iznos od {{IZNOS}} dinara,

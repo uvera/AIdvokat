@@ -83,7 +83,7 @@ obavezno = true
 
 ## II. Pravni osnov
 
-{{PRAVNI_OSNOV — članovi zakona tačno kako ih vraća get_law_article; po potrebi stav sudske prakse sa brojem predmeta, sudom i datumom}}
+{{PRAVNI_OSNOV — članovi zakona tačno kako ih vraća get_law_article — kratko, bez spiska sudske prakse}}
 
 ## III. Predlog dokaza
 
@@ -96,7 +96,7 @@ Na osnovu izloženog, tužilac predlaže da sud, nakon sprovedenog postupka, don
 
 ## P R E S U D U
 
-**USVAJA SE** tužbeni zahtev, pa se **OBAVEZUJE** tuženi {{TUZENI_IME}} da tužiocu {{TUZILAC_IME}} isplati iznos od {{IZNOS}} dinara, sa zakonskom zateznom kamatom počev od {{DATUM_DOSPELOSTI}} pa do isplate, kao i da mu naknadi troškove parničnog postupka, sve u roku od 15 dana od dana prijema pisanog otpravka presude, pod pretnjom prinudnog izvršenja.
+**USVAJA SE** tužbeni zahtev tužioca {{TUZILAC_IME}} u celosti, pa se **OBAVEZUJE** tuženi {{TUZENI_IME}} da tužiocu {{TUZILAC_IME}} isplati iznos od {{IZNOS}} dinara, sa zakonskom zateznom kamatom počev od {{DATUM_DOSPELOSTI}} pa do isplate, kao i da mu naknadi troškove parničnog postupka, sve u roku od 15 dana od dana prijema pisanog otpravka presude, pod pretnjom prinudnog izvršenja.
 
 (Za tužbu za utvrđenje: **UTVRĐUJE SE** da je/da postoji ... što je tuženi dužan da prizna i trpi.)
 
