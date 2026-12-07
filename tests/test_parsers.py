@@ -165,3 +165,45 @@ def test_templates_valid():
             assert resolve_code(law) in LAWS, (t["id"], ref)
         for f in t["polja"]:
             assert {"ime", "opis", "obavezno"} <= set(f), (t["id"], f)
+
+
+# ------------------------------------------------------------ Ustavni sud
+
+def test_ustavni_listing():
+    from vrhsudrs.ustavni import parse_listing, parse_total
+
+    html = read("ustavni_listing.html")
+    assert parse_total(html) and parse_total(html) > 20000
+    items = parse_listing(html)
+    assert len(items) == 10
+    it = items[0]
+    assert it["court"] == "us" and it["case_no"].startswith("Уж-")
+    assert it["registrant"] == "Уж"
+    assert it["url"].endswith(f"PredmetId={it['nid']}")
+    assert it["decision_date"] and it["matter"]
+    assert "Устав: Члан" in it["descriptors"]
+
+
+def test_ustavni_document():
+    from vrhsudrs.ustavni import parse_document
+
+    text = parse_document(read("ustavni_document.html"))
+    assert "О Д Л У К У" in text
+    assert "уставна жалба" in text
+    assert "<" not in text and len(text) > 5000
+
+
+def test_ustavni_store_and_index(tmp_path):
+    from vrhsudrs import db, search as S
+    from vrhsudrs.chunk import index_pending
+    from vrhsudrs.ustavni import parse_document, parse_listing, upsert
+
+    conn = db.connect(tmp_path / "t.db", vec=False)
+    it = parse_listing(read("ustavni_listing.html"))[0]
+    assert upsert(conn, it, "2026-01-01") is True
+    assert upsert(conn, it, "2026-01-02") is False
+    text = parse_document(read("ustavni_document.html"))
+    conn.execute("UPDATE documents SET text=?, content_hash='h', status='ok'", (text,))
+    assert index_pending(conn) == 1
+    hits = S.search(conn, "suđenje u razumnom roku ustavna žalba", 5, court="us", mode="keyword")
+    assert hits and hits[0]["court"] == "Уставни суд"

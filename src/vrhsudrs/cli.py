@@ -246,6 +246,34 @@ def stats() -> None:
         typer.echo(f"law {r['code']:6} {r['n']:5} articles  fetched {r['fetched_at']}")
 
 
+@app.command("sync-ustavni")
+def sync_ustavni_cmd(
+        full: bool = typer.Option(False, "--full", help="list all decisions, not only new ones"),
+        limit: Optional[int] = typer.Option(None, help="max full texts to fetch this run"),
+        index: bool = typer.Option(True, help="chunk + embed afterwards"),
+        embed: bool = typer.Option(True)) -> None:
+    """Constitutional Court decisions from ustavni.sud.rs (court='us')."""
+    from . import ustavni
+    from .http import Client
+
+    conn = db.connect()
+    client = Client()
+    started = now()
+    try:
+        res = ustavni.sync(client, conn, full=full, limit=limit)
+    finally:
+        client.close()
+    conn.execute(
+        """INSERT INTO runs(mode, started_at, finished_at, listed, new_docs, fetched, errors, note)
+           VALUES('ustavni',?,?,?,?,?,?,?)""",
+        (started, now(), res["listed"], res["new"], res["fetched"], res["errors"],
+         "full" if full else "incremental"))
+    conn.commit()
+    typer.echo(json.dumps(res))
+    if index:
+        _index(conn, embed)
+
+
 @app.command("sync-laws")
 def sync_laws_cmd(law: Optional[list[str]] = typer.Option(
         None, "--law", help="law code (ZPP, ZOO, ZKP...); repeatable; default all")) -> None:

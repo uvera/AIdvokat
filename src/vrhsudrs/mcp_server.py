@@ -14,7 +14,8 @@ from .listing import COURTS, MATTERS
 INSTRUCTIONS = """\
 База судске праксе Врховног суда Србије (vrh.sud.rs): одлуке Врховног суда (sc),
 Врховног касационог суда (vks) и Врховног суда Србије (vs), билтени, правна схватања,
-изабране сентенце и материјали о уједначавању праксе.
+изабране сентенце и материјали о уједначавању праксе, као и одлуке Уставног суда
+(court="us", ustavni.sud.rs).
 - Претрага ради и на латиници и на ћирилици, без обзира на дијакритике.
 - Увек цитирај број предмета, суд, датум и URL извора из резултата.
 - За пун текст одлуке позови get_document са id из резултата претраге.
@@ -48,7 +49,7 @@ Kind = Literal["decision", "bulletin", "legal_position", "sentence", "harmonizat
 @mcp.tool()
 def search_case_law(
     query: str,
-    court: Literal["sc", "vks", "vs"] | None = None,
+    court: Literal["sc", "vks", "vs", "us"] | None = None,
     matter: str | None = None,
     registrant: str | None = None,
     kind: Kind | None = None,
@@ -57,13 +58,14 @@ def search_case_law(
     k: int = 10,
     mode: Literal["hybrid", "keyword", "semantic"] = "hybrid",
 ) -> list[dict]:
-    """Search Serbian Supreme Court case law.
+    """Search Serbian Supreme Court and Constitutional Court case law.
 
     Args:
         query: natural-language or keyword query, Latin or Cyrillic
             (e.g. "otkaz ugovora o radu zbog tehnološkog viška").
         court: sc = Врховни суд (2024–), vks = Врховни касациони суд (2010–2023),
-            vs = Врховни суд Србије (–2009).
+            vs = Врховни суд Србије (–2009), us = Уставни суд (уставне жалбе Уж,
+            оцена уставности IУз...; ustavni.sud.rs).
         matter: Грађанска / Кривична / Управна / "Заштита права на суђење у разумном року"
             (Latin OK: "gradjanska", "krivicna").
         registrant: case register, e.g. "Рев", "Рев2", "Прев", "Кзз", "Уж" (Latin OK).

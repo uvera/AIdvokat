@@ -13,7 +13,7 @@ from . import config, pdf
 from .db import get_state, now, set_state
 from .decision import parse_page
 from .http import Client
-from .listing import COURTS, iter_listing
+from .listing import COURTS, iter_listing, VRH_COURTS
 from .normalize import fold
 from .sections import MIN_PAGE_TEXT, ROOTS, page_url, parse_section_page
 
@@ -135,8 +135,9 @@ def fetch_decisions(client: Client, conn: sqlite3.Connection, limit: int | None 
                     courts: list[str] | None = None, ids: list[int] | None = None) -> Stats:
     st = Stats()
     where = "kind='decision'"
-    if courts:
-        where += " AND court IN (%s)" % ",".join(f"'{c}'" for c in courts if c in COURTS)
+    # only vrh.sud.rs courts: Constitutional Court pages need ustavni.parse_document
+    where += " AND court IN (%s)" % ",".join(
+        f"'{c}'" for c in (courts or VRH_COURTS) if c in VRH_COURTS)
     if ids is not None:
         where += " AND id IN (%s)" % (",".join(str(int(i)) for i in ids) or "NULL")
     else:

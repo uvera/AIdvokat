@@ -43,6 +43,8 @@ Periodika bez systemd-a — npr. crontab (`crontab -e`):
 ```
 0 4 * * *  cd ~/projects/vrhsudrs && .venv/bin/vrhsudrs sync >> data/sync.log 2>&1
 0 5 * * 0  cd ~/projects/vrhsudrs && .venv/bin/vrhsudrs sync --full-listing --sections >> data/sync.log 2>&1
+30 4 * * *  cd ~/projects/vrhsudrs && .venv/bin/vrhsudrs sync-ustavni >> data/ustavni.log 2>&1
+0 6 * * 0  cd ~/projects/vrhsudrs && .venv/bin/vrhsudrs sync-laws >> data/laws.log 2>&1
 ```
 
 ## MCP server
@@ -54,6 +56,18 @@ Alati:
 - prompt `sastavi_podnesak(tip, cinjenice)`: šablon → zakoni → praksa → nacrt
 
 Pretraga radi na latinici i ćirilici, sa ili bez dijakritika. Rezultati nose URL izvora.
+
+### Ustavni sud
+
+```bash
+vrhsudrs sync-ustavni --full   # prvi put: ~21.400 odluka sa ustavni.sud.rs (~15 h na 2,5 s/zahtev)
+vrhsudrs sync-ustavni          # inkrementalno: samo nove odluke, pa chunk + embedding
+```
+
+Odluke idu u istu bazu kao `court='us'` (registri Уж, IУз...), pa ih `search_case_law`
+nalazi zajedno sa praksom Vrhovnog suda; filter `court="us"`. Apelacioni, viši, Upravni i
+Privredni apelacioni sud objavljuju praksu samo na sudskapraksa.sud.rs, koji je iza
+reCAPTCHA-e — ne preuzima se automatski (potreban zvaničan pristup podacima).
 
 ### Zakoni i šabloni podnesaka
 

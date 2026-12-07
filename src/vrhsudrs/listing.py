@@ -19,7 +19,9 @@ COURTS = {
     "sc": "Врховни суд",
     "vks": "Врховни касациони суд",
     "vs": "Врховни суд Србије",
+    "us": "Уставни суд",  # ustavni.sud.rs, see ustavni.py
 }
+VRH_COURTS = ("sc", "vks", "vs")  # courts listed on vrh.sud.rs
 
 MATTERS = {
     "19": "Грађанска",
