@@ -250,13 +250,26 @@ def stats() -> None:
 def sync_ustavni_cmd(
         full: bool = typer.Option(False, "--full", help="list all decisions, not only new ones"),
         limit: Optional[int] = typer.Option(None, help="max full texts to fetch this run"),
+        since: Optional[str] = typer.Option(None, help="ISO date; fetch no decision older than "
+                                            "this (saved: later runs respect it). 'all' clears it."),
         index: bool = typer.Option(True, help="chunk + embed afterwards"),
         embed: bool = typer.Option(True)) -> None:
     """Constitutional Court decisions from ustavni.sud.rs (court='us')."""
+    from datetime import date
+
     from . import ustavni
     from .http import Client
 
     conn = db.connect()
+    if since == "all":
+        conn.execute("DELETE FROM state WHERE key='horizon:us'")
+        conn.commit()
+    elif since:
+        date.fromisoformat(since)
+        db.set_state(conn, "horizon:us", since)
+        conn.commit()
+    if h := db.get_state(conn, "horizon:us"):
+        typer.echo(f"horizon: Ustavni sud from {h}")
     client = Client()
     started = now()
     try:

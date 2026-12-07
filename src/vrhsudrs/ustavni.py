@@ -16,7 +16,7 @@ from urllib.parse import urlencode
 
 from selectolax.lexbor import LexborHTMLParser
 
-from .db import now
+from .db import get_state, now
 from .normalize import fold, html_to_text, parse_date
 
 log = logging.getLogger(__name__)
@@ -132,7 +132,11 @@ def upsert(conn: sqlite3.Connection, it: dict, ts: str) -> bool:
 
 def sync(client, conn: sqlite3.Connection, *, full: bool = False,
          limit: int | None = None) -> dict:
-    """List (all or new) Constitutional Court decisions, then fetch pending full texts."""
+    """List (all or new) Constitutional Court decisions, then fetch pending full texts.
+
+    `state.horizon:us` (set by `sync-ustavni --since`) caps how far back full texts are
+    fetched; older decisions stay listed as 'pending' and are never downloaded.
+    """
     from .sync import MAX_ATTEMPTS, sha
 
     ts = now()
@@ -146,12 +150,16 @@ def sync(client, conn: sqlite3.Connection, *, full: bool = False,
     conn.commit()
     log.info("ustavni: listed %d, new %d", listed, new)
 
+    horizon = get_state(conn, f"horizon:{COURT}")
     sql = f"""SELECT id, url FROM documents WHERE court='{COURT}'
               AND (status='pending' OR (status='error' AND attempts<{MAX_ATTEMPTS}))
+              AND (? IS NULL OR decision_date IS NULL OR decision_date >= ?)
               ORDER BY decision_date DESC, id"""
     if limit:
         sql += f" LIMIT {int(limit)}"
-    rows = conn.execute(sql).fetchall()
+    rows = conn.execute(sql, (horizon, horizon)).fetchall()
+    if horizon:
+        log.info("ustavni: horizon %s, %d to fetch", horizon, len(rows))
     fetched = errors = 0
     for i, row in enumerate(rows, 1):
         try:

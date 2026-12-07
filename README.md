@@ -37,6 +37,7 @@ vrhsudrs export --format jsonl       # chunkovi sa metapodacima → data/chunks.
 - `state.max_decision_date:<court>` = najnoviji datum odluke viđen u bazi.
 - `sync` lista samo odluke od `max_decision_date − 90 dana` (odluke se objavljuju sa zakašnjenjem), poredi po URL-u i povlači samo nove.
 - `state.horizon` (postavlja `backfill --since/--years`) = ništa starije se ne povlači, ni u kasnijim sync-ovima. `backfill --since all` ga briše.
+- `state.horizon:us` (postavlja `sync-ustavni --since`) = isto to za Ustavni sud; starije odluke ostaju samo izlistane (`pending`), pun tekst se ne povlači. `--since all` ga briše.
 - Prekid (Ctrl+C) je bezbedan: red čekanja su `documents.status='pending'`.
 
 Periodika bez systemd-a — npr. crontab (`crontab -e`):
