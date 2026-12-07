@@ -55,6 +55,25 @@ CREATE INDEX IF NOT EXISTS ix_chunk_emb ON chunks(embedded);
 
 CREATE VIRTUAL TABLE IF NOT EXISTS chunks_fts USING fts5(body, tokenize='unicode61');
 
+-- Consolidated law texts from pravno-informacioni-sistem.rs (see laws.py)
+CREATE TABLE IF NOT EXISTS laws (
+  code TEXT PRIMARY KEY,         -- ZPP, ZOO, ZKP...
+  title TEXT NOT NULL,           -- base title
+  full_title TEXT,               -- title with all Službeni glasnik amendments
+  reg_id TEXT, uuid TEXT, url TEXT,
+  content_hash TEXT, fetched_at TEXT, checked_at TEXT
+);
+CREATE TABLE IF NOT EXISTS law_articles (
+  id INTEGER PRIMARY KEY,
+  law_code TEXT NOT NULL REFERENCES laws(code) ON DELETE CASCADE,
+  num TEXT NOT NULL,             -- '192', '425а'
+  ord INTEGER NOT NULL,
+  heading TEXT, section TEXT,
+  text TEXT NOT NULL,
+  UNIQUE(law_code, num)
+);
+CREATE VIRTUAL TABLE IF NOT EXISTS law_articles_fts USING fts5(body, tokenize='unicode61');
+
 CREATE TABLE IF NOT EXISTS state (key TEXT PRIMARY KEY, value TEXT);
 
 CREATE TABLE IF NOT EXISTS runs (

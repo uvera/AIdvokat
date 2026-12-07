@@ -47,8 +47,31 @@ Periodika bez systemd-a — npr. crontab (`crontab -e`):
 
 ## MCP server
 
-Alati: `search_case_law`, `get_document`, `list_filters`, `get_stats`.
+Alati:
+- sudska praksa: `search_case_law`, `get_document`, `list_filters`, `get_stats`
+- zakoni: `get_law_article` (tačan tekst člana), `search_law`
+- podnesci: `list_templates`, `get_template` (šablon + obavezna polja + rokovi + tekst citiranih članova)
+- prompt `sastavi_podnesak(tip, cinjenice)`: šablon → zakoni → praksa → nacrt
+
 Pretraga radi na latinici i ćirilici, sa ili bez dijakritika. Rezultati nose URL izvora.
+
+### Zakoni i šabloni podnesaka
+
+```bash
+vrhsudrs sync-laws            # 13 zakona sa pravno-informacioni-sistem.rs (~30 s)
+vrhsudrs sync-laws --law ZPP  # samo jedan
+```
+
+Zakoni: ZPP, ZOO, ZKP, KZ, ZVP, ZIO, Zakon o uređenju sudova, Zakon o sudskim taksama,
+ZOSPO, Porodični zakon, Zakon o nasleđivanju, Zakon o radu, Zakon o posredovanju (registar u
+`src/vrhsudrs/laws.py`, `LAWS`). Ponovno pokretanje osvežava samo izmenjene zakone; dodaj ga
+u nedeljni cron.
+
+Šabloni su u `src/vrhsudrs/templates/*.md` (TOML zaglavlje između `+++` + Markdown telo sa
+`{{POLJIMA}}`): tužba (opšta, naknada štete), odgovor na tužbu, žalba, revizija, predlog za
+privremenu meru, krivična prijava, privatna krivična tužba, žalba u krivici, zahtev za zaštitu
+zakonitosti. Novi šablon = novi `.md` fajl; `pytest` proverava format i reference na članove.
+Server ne generiše tekst sam — to radi klijentski model; nacrt uvek mora da pregleda advokat.
 
 **Claude Code**
 ```bash

@@ -8,7 +8,7 @@ from typing import Literal
 
 from mcp.server.fastmcp import FastMCP
 
-from . import db, search as S
+from . import db, laws as L, search as S, templates as T
 from .listing import COURTS, MATTERS
 
 INSTRUCTIONS = """\
@@ -17,7 +17,17 @@ INSTRUCTIONS = """\
 изабране сентенце и материјали о уједначавању праксе.
 - Претрага ради и на латиници и на ћирилици, без обзира на дијакритике.
 - Увек цитирај број предмета, суд, датум и URL извора из резултата.
-- За пун текст одлуке позови get_document са id из резултата претраге."""
+- За пун текст одлуке позови get_document са id из резултата претраге.
+
+Закони и састављање поднесака:
+- База садржи пречишћене текстове закона са pravno-informacioni-sistem.rs (ЗПП, ЗОО, ЗКП, КЗ,
+  ЗИО, ЗВП, Породични закон, Закон о раду...). Члан закона цитирај САМО онако како га врати
+  get_law_article или search_law; никад не измишљај број или текст члана.
+- За тужбу, жалбу, ревизију, кривичну пријаву и сл.: list_templates -> get_template ->
+  search_case_law (2-3 релевантне одлуке) -> попуни шаблон чињеницама корисника.
+- Ако недостају обавезни подаци (поља шаблона), питај корисника или их остави као {{ПОЉЕ}}.
+- Текст закона још помиње „Врховни касациони суд"; од 2024. то је Врховни суд.
+- Сваки нацрт заврши напоменом да је аутоматски састављен и да га мора проверити адвокат."""
 
 mcp = FastMCP("vrhsudrs", instructions=INSTRUCTIONS)
 
@@ -115,7 +125,86 @@ def get_stats() -> dict:
     return {"documents_by_kind": by_kind, "decisions_by_court": by_court,
             "pending_fetch": pending,
             "last_run": dict(last) if last else None,
-            "embed_model": db.get_state(c, "embed_model")}
+            "embed_model": db.get_state(c, "embed_model"),
+            "laws": {r[0]: {"articles": r[1], "fetched_at": r[2]} for r in c.execute(
+                """SELECT l.code, count(a.id), l.fetched_at FROM laws l
+                   LEFT JOIN law_articles a ON a.law_code=l.code GROUP BY l.code""")}}
+
+
+@mcp.tool()
+def list_templates(oblast: Literal["parnica", "krivica"] | None = None) -> list[dict]:
+    """Drafting templates for court submissions (tužba, odgovor na tužbu, žalba, revizija,
+    privremena mera, krivična prijava, privatna tužba, zahtev za zaštitu zakonitosti).
+
+    Args:
+        oblast: parnica (civil) or krivica (criminal); omit for all.
+    """
+    return T.list_templates(oblast)
+
+
+@mcp.tool()
+def get_template(id: str) -> dict:
+    """One drafting template: skeleton body with {{PLACEHOLDERS}}, required fields (polja),
+    deadlines (rokovi), practical notes (napomene), and the full text of the law articles it
+    relies on (clanovi). Also a suggested case-law query (pretraga_prakse) for search_case_law.
+
+    Args:
+        id: template id from list_templates, e.g. "tuzba-naknada-stete".
+    """
+    t = T.get_template(conn(), id)
+    if t is None:
+        return {"error": f"unknown template {id!r}", "available": [x["id"] for x in T.list_templates()]}
+    return t
+
+
+@mcp.tool()
+def get_law_article(law: str, article: str) -> dict:
+    """Exact current text of one article of a Serbian law (consolidated text from the official
+    Legal Information System, pravno-informacioni-sistem.rs).
+
+    Args:
+        law: code or name, e.g. "ZPP", "ZOO", "ZKP", "KZ", "ZIO", "ZVP", "PZ", "ZR",
+            or "Zakon o parničnom postupku" (Latin or Cyrillic).
+        article: article number, e.g. "192", "433a", "čl. 200".
+    """
+    a = L.get_article(conn(), law, article)
+    if a is None:
+        code = L.resolve_code(law)
+        return {"error": "not found", "law_known": code is not None,
+                "laws": {c: l.title for c, l in L.LAWS.items()}}
+    return a
+
+
+@mcp.tool()
+def search_law(query: str, law: str | None = None, k: int = 10) -> list[dict]:
+    """Keyword search over law articles (Latin or Cyrillic).
+
+    Args:
+        query: e.g. "rok za žalbu na presudu", "naknada nematerijalne štete".
+        law: limit to one law code (ZPP, ZOO, ZKP, KZ...).
+        k: max results (max 30).
+    """
+    return L.search_law(conn(), query, law, min(max(k, 1), 30))
+
+
+@mcp.prompt()
+def sastavi_podnesak(tip: str, cinjenice: str) -> str:
+    """Sastavi nacrt podneska (tužba, žalba, krivična prijava...) iz šablona, zakona i prakse."""
+    return f"""Sastavi nacrt podneska tipa: {tip}
+
+Činjenice koje je dao korisnik:
+{cinjenice}
+
+Postupak:
+1. Pozovi list_templates i izaberi šablon koji odgovara tipu podneska.
+2. Pozovi get_template: koristi strukturu tela, obavezna polja (polja), rokove i napomene.
+3. Članove zakona citiraj samo iz polja 'clanovi' ili preko get_law_article / search_law.
+4. Pozovi search_case_law sa 'pretraga_prakse' iz šablona dopunjenim činjenicama; izaberi 2-3
+   najrelevantnije odluke i citiraj ih sa brojem predmeta, sudom i datumom.
+5. Popuni šablon. Podatke koji nedostaju ostavi kao {{{{POLJE}}}} i na kraju ih nabroj.
+6. Upozori na rokove iz šablona koji se odnose na ovaj slučaj.
+7. Na kraju dodaj: "Nacrt je automatski sastavljen i mora ga proveriti advokat pre podnošenja."
+"""
 
 
 def run(http: str | None = None) -> None:

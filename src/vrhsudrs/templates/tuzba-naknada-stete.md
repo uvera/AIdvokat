@@ -1,0 +1,117 @@
++++
+id = "tuzba-naknada-stete"
+naziv = "Tužba za naknadu štete (materijalne i nematerijalne)"
+oblast = "parnica"
+opis = "Vanugovorna odgovornost: saobraćajna nezgoda, povreda na radu, ujed psa, pad na javnoj površini i sl. Pokriva materijalnu štetu (obična šteta, izmakla korist) i nematerijalnu (fizički bol, strah, umanjenje životne aktivnosti, naruženost)."
+pravni_osnov = ["ZPP:98", "ZPP:192", "ZOO:154", "ZOO:155", "ZOO:185", "ZOO:189", "ZOO:200", "ZOO:376"]
+pretraga_prakse = "naknada nematerijalne štete pretrpljeni fizički bolovi strah umanjenje životne aktivnosti visina naknade"
+rokovi = [
+  "Zastarelost: 3 godine od saznanja za štetu i štetnika, najkasnije 5 godina od nastanka štete (ZOO čl. 376).",
+  "Ako je šteta prouzrokovana krivičnim delom sa dužim rokom zastarelosti krivičnog gonjenja, važi taj rok (ZOO čl. 377).",
+]
+napomene = [
+  "Svaki vid nematerijalne štete traži se kao poseban iznos (fizički bol, strah, umanjenje životne aktivnosti, naruženost) — sud odlučuje o svakom posebno.",
+  "Visina se po pravilu precizira posle medicinskog veštačenja; u tužbi navedi okvirne iznose i zadrži pravo preciziranja.",
+  "Kamata na nematerijalnu štetu teče od dana presuđenja (presude prvog stepena), a na materijalnu od dana nastanka štete ili utvrđivanja visine (cene u vreme presuđenja, ZOO čl. 189 st. 2).",
+  "Kod saobraćajnih nezgoda proveri da li je pre tužbe podnet odštetni zahtev osiguravaču (Zakon o obaveznom osiguranju u saobraćaju) — to je procesna pretpostavka za tužbu protiv osiguravača.",
+  "Doprinos oštećenog (podeljena odgovornost, ZOO čl. 192) često umanjuje naknadu — u činjeničnom delu predupredi taj prigovor.",
+  "Za orijentacione iznose naknada koristi search_case_law (Vrhovni sud/VKS, Rev predmeti) — navedi brojeve predmeta, ne izmišljaj iznose.",
+]
+
+[[polja]]
+ime = "sud"
+opis = "Osnovni sud (opšta nadležnost) ili Privredni sud ako su obe strane privredni subjekti; mesno: prebivalište tuženog ili mesto štetnog događaja"
+obavezno = true
+
+[[polja]]
+ime = "tuzilac"
+opis = "Oštećeni: ime, adresa, JMBG"
+obavezno = true
+
+[[polja]]
+ime = "tuzeni"
+opis = "Štetnik, poslodavac, vlasnik opasne stvari ili osiguravač"
+obavezno = true
+
+[[polja]]
+ime = "dogadjaj"
+opis = "Kada, gde i kako je šteta nastala; ko je odgovoran i zašto"
+obavezno = true
+
+[[polja]]
+ime = "povrede_i_steta"
+opis = "Medicinska dokumentacija, troškovi lečenja, oštećene stvari, izgubljena zarada"
+obavezno = true
+
+[[polja]]
+ime = "iznosi"
+opis = "Iznos po svakom vidu štete"
+obavezno = true
+
+[[polja]]
+ime = "dokazi"
+opis = "Zapisnik policije, medicinska dokumentacija, računi, svedoci, veštačenje"
+obavezno = true
++++
+{{SUD}}
+
+**TUŽILAC:** {{TUZILAC_IME}}, iz {{TUZILAC_ADRESA}}, JMBG {{TUZILAC_JMBG}}, čiji je punomoćnik {{PUNOMOCNIK}} (izostavi ako nema)
+
+**TUŽENI:** {{TUZENI_IME}}, iz/sa sedištem u {{TUZENI_ADRESA}}, MB/JMBG {{TUZENI_ID}}
+
+**Radi:** naknade štete
+**Vrednost predmeta spora:** {{UKUPAN_IZNOS}} dinara
+
+# T U Ž B A
+
+## I. Štetni događaj
+
+1. Dana {{DATUM_DOGADJAJA}}, u {{MESTO_DOGADJAJA}}, {{OPIS_DOGADJAJA}}.
+   *Dokaz:* {{ZAPISNIK_POLICIJE / IZVEŠTAJ / SVEDOCI}}
+
+2. Odgovornost tuženog: {{KRIVICA_ILI_OBJEKTIVNA_ODGOVORNOST — npr. tuženi je kao vozač postupio protivno ...; tuženi je imalac opasne stvari ...}}
+   *Dokaz:* {{DOKAZ}}
+
+## II. Pretrpljena šteta
+
+**a) Nematerijalna šteta** (ZOO čl. 155, 200)
+- pretrpljeni fizički bolovi: {{OPIS}} — {{IZNOS}} dinara
+- pretrpljeni strah: {{OPIS}} — {{IZNOS}} dinara
+- umanjenje životne aktivnosti: {{OPIS}} — {{IZNOS}} dinara
+- naruženost: {{OPIS}} — {{IZNOS}} dinara
+
+*Dokaz:* medicinska dokumentacija; veštačenje preko veštaka medicinske struke (ortoped/neuropsihijatar).
+
+**b) Materijalna šteta** (ZOO čl. 185, 189)
+- troškovi lečenja: {{IZNOS}} dinara — *Dokaz:* računi
+- tuđa nega i pomoć: {{IZNOS}} dinara
+- izgubljena zarada / izmakla korist: {{IZNOS}} dinara — *Dokaz:* potvrda poslodavca
+- šteta na stvarima: {{IZNOS}} dinara — *Dokaz:* račun/veštačenje
+
+## III. Pravni osnov
+
+{{ČLANOVI ZOO kako ih vraća get_law_article (154, 155, 185, 189, 200 ...) + stav sudske prakse sa brojem predmeta}}
+
+Tužilac zadržava pravo da tužbeni zahtev precizira nakon izvedenog dokaza veštačenjem.
+
+Predlaže da sud donese
+
+## P R E S U D U
+
+**OBAVEZUJE SE** tuženi {{TUZENI_IME}} da tužiocu {{TUZILAC_IME}} na ime naknade nematerijalne štete isplati:
+- za pretrpljene fizičke bolove iznos od {{IZNOS}} dinara,
+- za pretrpljeni strah iznos od {{IZNOS}} dinara,
+- za umanjenje životne aktivnosti iznos od {{IZNOS}} dinara,
+
+sve sa zakonskom zateznom kamatom od dana presuđenja do isplate;
+
+kao i da mu na ime naknade materijalne štete isplati iznos od {{IZNOS}} dinara sa zakonskom zateznom kamatom od {{DATUM}} do isplate;
+
+i da mu naknadi troškove parničnog postupka, sve u roku od 15 dana od prijema pisanog otpravka presude, pod pretnjom prinudnog izvršenja.
+
+U {{MESTO}}, dana {{DATUM}}
+
+&nbsp;&nbsp;&nbsp;&nbsp;Tužilac / punomoćnik
+&nbsp;&nbsp;&nbsp;&nbsp;\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
+
+**Prilozi:** zapisnik o uviđaju; medicinska dokumentacija; računi; punomoćje; dokaz o uplati takse.

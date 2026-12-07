@@ -83,3 +83,85 @@ def test_chunking_overlap_and_size():
 def test_query_terms():
     t = query_terms("Otkaz ugovora o radu")
     assert t == ["otka*", "ugovo*", "rad*"]
+
+
+# ------------------------------------------------------------ laws + templates
+
+def test_parse_articles_modern_markup():
+    from vrhsudrs.laws import parse_articles
+
+    arts = parse_articles(read("law_zkp.html"))
+    assert [a["num"] for a in arts] == ["1", "2", "3"]
+    a1 = arts[0]
+    assert a1["heading"] == "Предмет законика"
+    assert a1["section"].startswith("Глава I")
+    assert a1["text"].startswith("Овај законик утврђује")
+    assert "Значење израза" not in a1["text"]  # next article's heading is not body
+
+
+def test_parse_articles_old_word_markup():
+    from vrhsudrs.laws import parse_articles
+
+    arts = {a["num"]: a for a in parse_articles(read("law_zoo.html"))}
+    assert "154" in arts and "155" in arts
+    assert arts["154"]["heading"] == "Основи одговорности"
+    assert arts["154"]["text"].startswith("(1) Ко другоме проузрокује штету")
+    assert "*" not in arts["155"]["text"]
+
+
+def test_parse_articles_deleted_and_mixed_script():
+    from vrhsudrs.laws import parse_articles
+
+    html = """<p class="clan">Члан 1.</p><p>Текст.</p>
+    <p class="hide-change">*Службени гласник РС, број 1/2020</p>
+    <p class="hide-change">Члан 2.</p><p class="hide-change">Брисан је (види члан 3. Закона - 1/2020)</p>
+    <p>Чл. 3–4.</p><p>Брисани су (види члан 5. Закона)</p>
+    <p class="bold">Наслов</p><p>Члaн 5.</p><p>Латинично „a“ у ознаци.</p>
+    <p>Члан 5а</p><p>Нови члан.</p>
+    <p>ОДРЕДБЕ КОЈЕ НИСУ УНЕТЕ У ПРЕЧИШЋЕН ТЕКСТ</p><p>Члан 6.</p><p>Измена.</p>"""
+    arts = {a["num"]: a for a in parse_articles(html)}
+    assert list(arts) == ["1", "2", "3", "4", "5", "5а"]
+    assert arts["2"]["text"].startswith("Брисан је")
+    assert arts["4"]["text"].startswith("Брисани су")
+    assert arts["5"]["heading"] == "Наслов"
+
+
+def test_resolve_and_ref():
+    from vrhsudrs.laws import parse_ref, resolve_code
+
+    assert resolve_code("zpp") == "ZPP"
+    assert resolve_code("Закон о парничном поступку") == "ZPP"
+    assert resolve_code("zakonik o krivičnom postupku") == "ZKP"
+    assert resolve_code("nepostojeći") is None
+    assert parse_ref("ZPP:192") == ("ZPP", "192")
+    assert parse_ref("ZKP 433a") == ("ZKP", "433a")
+
+
+def test_law_store_and_lookup(tmp_path):
+    from vrhsudrs import db, laws as L
+
+    conn = db.connect(tmp_path / "t.db", vec=False)
+    act = {"id": "1", "uuid": "u", "title": "Законик о кривичном поступку: 72/2011"}
+    assert L.store_law(conn, L.LAWS["ZKP"], act, read("law_zkp.html")) == 3
+    assert L.store_law(conn, L.LAWS["ZKP"], act, read("law_zkp.html")) == 0  # unchanged
+    a = L.get_article(conn, "zkp", "čl. 2")
+    assert a["heading"] == "Значење израза" and a["law"] == "ZKP"
+    hits = L.search_law(conn, "osumnjičeni okrivljeni značenje", "ZKP")
+    assert hits and hits[0]["article"] == "2"
+
+
+def test_templates_valid():
+    from vrhsudrs.laws import LAWS, parse_ref, resolve_code
+    from vrhsudrs.templates import load_templates
+
+    ts = load_templates()
+    assert len(ts) >= 10
+    assert {t["oblast"] for t in ts.values()} == {"parnica", "krivica"}
+    for t in ts.values():
+        assert "{{" in t["body"], t["id"]
+        assert t["rokovi"] and t["napomene"], t["id"]
+        for ref in t["pravni_osnov"]:
+            law, _ = parse_ref(ref)
+            assert resolve_code(law) in LAWS, (t["id"], ref)
+        for f in t["polja"]:
+            assert {"ime", "opis", "obavezno"} <= set(f), (t["id"], f)

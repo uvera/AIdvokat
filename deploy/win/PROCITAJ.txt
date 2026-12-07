@@ -12,6 +12,12 @@ INSTALACIJA (2 koraka)
 Gotovo. Pitaj Claude-a nesto iz sudske prakse, npr:
    "Nadji praksu Vrhovnog suda o odrzaju nepokretnosti"
 
+Ili trazi nacrt podneska, npr:
+   "Sastavi tuzbu za naknadu stete, ujeo me pas komsije 3.5.2026..."
+   "Napravi zalbu na presudu Osnovnog suda u Nisu P 123/2026"
+Claude koristi sablon, tacan tekst clanova zakona (ZPP, ZOO, ZKP, KZ...)
+i praksu Vrhovnog suda. Nacrt UVEK mora da pregleda advokat.
+
 Radi i na free Claude tieru.
 
 
@@ -20,6 +26,7 @@ KOMANDNA LINIJA (opciono)
    vrhsudrs.cmd search "nesavesni drzalac odrzaj" -k 5
    vrhsudrs.cmd stats
    vrhsudrs.cmd sync          (povlaci nove odluke sa sajta)
+   vrhsudrs.cmd sync-laws     (osvezava tekstove zakona)
 
 
 AKO PREMESTIS FOLDER

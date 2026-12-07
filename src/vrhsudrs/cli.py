@@ -240,6 +240,25 @@ def stats() -> None:
     typer.echo(f"chunks: {ch[0]}  embedded: {ch[1] or 0}")
     for r in conn.execute("SELECT key, value FROM state ORDER BY key"):
         typer.echo(f"state {r['key']} = {r['value']}")
+    for r in conn.execute(
+            """SELECT l.code, count(a.id) n, l.fetched_at FROM laws l
+               LEFT JOIN law_articles a ON a.law_code=l.code GROUP BY l.code ORDER BY l.code"""):
+        typer.echo(f"law {r['code']:6} {r['n']:5} articles  fetched {r['fetched_at']}")
+
+
+@app.command("sync-laws")
+def sync_laws_cmd(law: Optional[list[str]] = typer.Option(
+        None, "--law", help="law code (ZPP, ZOO, ZKP...); repeatable; default all")) -> None:
+    """Download consolidated law texts from pravno-informacioni-sistem.rs."""
+    from .laws import LAWS, sync_laws
+
+    codes = [c.upper() for c in law] if law else None
+    bad = [c for c in codes or [] if c not in LAWS]
+    if bad:
+        raise typer.BadParameter(f"unknown law {bad}; known: {', '.join(LAWS)}")
+    conn = db.connect()
+    for code, res in sync_laws(conn, codes).items():
+        typer.echo(f"{code:6} {res if res else 'unchanged'}")
 
 
 @app.command("serve-mcp")

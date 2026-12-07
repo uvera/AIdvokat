@@ -1,0 +1,92 @@
++++
+id = "odgovor-na-tuzbu"
+naziv = "Odgovor na tužbu"
+oblast = "parnica"
+opis = "Odgovor tuženog na tužbu: procesni prigovori, izjašnjenje o zahtevu, činjenice i dokazi tuženog."
+pravni_osnov = ["ZPP:297", "ZPP:298", "ZPP:98"]
+pretraga_prakse = "odgovor na tužbu prigovor zastarelosti procesni prigovori"
+rokovi = [
+  "30 dana od dostavljanja tužbe sa prilozima (ZPP čl. 297 st. 1).",
+  "Ako odgovor ne bude podnet u roku, sud može doneti presudu zbog propuštanja (ZPP čl. 350) — rok je kritičan.",
+]
+napomene = [
+  "Procesni prigovori (nenadležnost, litispendencija, presuđena stvar, nedostatak stranačke sposobnosti, nedostatak aktivne/pasivne legitimacije) ističu se u odgovoru (ZPP čl. 298 st. 1).",
+  "Ako tuženi osporava zahtev, odgovor mora sadržati činjenice i dokaze tuženog (ZPP čl. 298 st. 2) — gola negacija nije dovoljna.",
+  "Prigovor zastarelosti sud ne uzima po službenoj dužnosti; mora se izričito istaći.",
+  "Prigovor podeljene odgovornosti i prigovor prebijanja (kompenzacije) navesti odmah.",
+  "Tuženi iz inostranstva mora odrediti punomoćnika za prijem pismena (ZPP čl. 298 st. 3).",
+]
+
+[[polja]]
+ime = "broj_predmeta"
+opis = "Poslovni broj predmeta, npr. P 1234/2026"
+obavezno = true
+
+[[polja]]
+ime = "sud"
+opis = "Sud pred kojim se vodi postupak"
+obavezno = true
+
+[[polja]]
+ime = "stranke"
+opis = "Tužilac i tuženi kako su označeni u tužbi"
+obavezno = true
+
+[[polja]]
+ime = "procesni_prigovori"
+opis = "Nenadležnost, legitimacija, presuđena stvar, zastarelost..."
+obavezno = false
+
+[[polja]]
+ime = "izjasnjenje"
+opis = "Da li tuženi priznaje ili osporava zahtev, u celini ili delimično, i zašto"
+obavezno = true
+
+[[polja]]
+ime = "dokazi"
+opis = "Dokazi tuženog"
+obavezno = true
++++
+{{SUD}}
+Posl. br. {{BROJ_PREDMETA}}
+
+**TUŽILAC:** {{TUZILAC}}
+**TUŽENI:** {{TUZENI}}, čiji je punomoćnik {{PUNOMOCNIK}} (izostavi ako nema)
+
+# ODGOVOR NA TUŽBU
+
+Tuženi je tužbu primio dana {{DATUM_PRIJEMA}}, te u zakonskom roku od 30 dana (ZPP čl. 297) podnosi odgovor.
+
+## I. Procesni prigovori
+
+{{npr. Prigovor stvarne/mesne nenadležnosti ...; Prigovor nedostatka pasivne legitimacije ...; Prigovor zastarelosti potraživanja jer ...}}
+(Izostavi odeljak ako prigovora nema.)
+
+## II. Izjašnjenje o tužbenom zahtevu
+
+Tuženi **u celosti osporava** tužbeni zahtev, kako po osnovu tako i po visini. / Tuženi **priznaje** zahtev do iznosa od {{IZNOS}}, a u preostalom delu ga osporava.
+
+## III. Činjenični navodi tuženog
+
+1. Netačan je navod tužbe da {{NAVOD_TUZBE}}. Naprotiv, {{STVARNO_STANJE}}.
+   *Dokaz:* {{DOKAZ}}
+
+2. {{DALJI_NAVOD}}
+   *Dokaz:* {{DOKAZ}}
+
+## IV. Pravni stav tuženog
+
+{{ČLANOVI ZAKONA kako ih vraća get_law_article + praksa sa brojem predmeta}}
+
+## V. Predlog dokaza
+
+1. {{ISPRAVE}}
+2. Saslušanje svedoka {{SVEDOK}}
+3. Saslušanje tuženog kao parnične stranke
+
+Predlaže da sud **ODBIJE** tužbeni zahtev kao neosnovan (ili: **ODBACI** tužbu, ako je usvojen procesni prigovor) i obaveže tužioca da tuženom naknadi troškove parničnog postupka.
+
+U {{MESTO}}, dana {{DATUM}}
+
+&nbsp;&nbsp;&nbsp;&nbsp;Tuženi / punomoćnik
+&nbsp;&nbsp;&nbsp;&nbsp;\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
