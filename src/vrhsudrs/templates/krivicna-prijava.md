@@ -55,7 +55,7 @@ zbog postojanja osnova sumnje da je osumnjičeni izvršio krivično delo {{NAZIV
 
 ## I. Opis događaja
 
-Dana {{DATUM}}, oko {{VREME}} časova, u {{MESTO}}, osumnjičeni je {{RADNJA — šta je tačno učinio, prema kome, kojim sredstvom}}.
+Dana {{DATUM}}, oko {{VREME}} časova, u {{MESTO}}, osumnjičeni je, svestan svog dela i hteći njegovo izvršenje, {{ZAKONSKI OPIS — npr. lako telesno povredio oštećenog}} tako što je {{RADNJA — šta je tačno učinio, prema kome, kojim sredstvom}}, čime je {{POSLEDICA}}.
 
 {{Posledica: šteta, povreda, iznos protivpravne imovinske koristi}}
 
@@ -65,7 +65,7 @@ Dana {{DATUM}}, oko {{VREME}} časova, u {{MESTO}}, osumnjičeni je {{RADNJA —
 2. Saslušanje svedoka {{SVEDOK}}, iz {{ADRESA}}, koji je {{šta je video/zna}}
 3. {{SNIMAK / VEŠTAČENJE / IZVEŠTAJ}}
 
-Predlažem da se preduzmu mere radi obezbeđenja tragova i dokaza: {{npr. pribavljanje video zapisa sa kamera objekta ... pre brisanja}}.
+Predlaže se da se preduzmu mere radi obezbeđenja tragova i dokaza: {{npr. pribavljanje video zapisa sa kamera objekta ... pre brisanja}}.
 
 ## III. Pravna kvalifikacija
 
@@ -78,7 +78,7 @@ Opisanim radnjama osumnjičeni je ostvario obeležja krivičnog dela {{NAZIV_DEL
 
 {{Za dela koja se gone po predlogu: Ova prijava ima i značaj predloga za krivično gonjenje.}}
 
-Predlažem da javni tužilac preduzme radnje iz svoje nadležnosti i protiv osumnjičenog pokrene krivični postupak.
+Podnosilac predlaže da javni tužilac preduzme mere iz svoje nadležnosti radi krivičnog gonjenja osumnjičenog.
 
 U {{MESTO}}, dana {{DATUM}}
 

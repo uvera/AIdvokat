@@ -52,7 +52,7 @@ Periodika bez systemd-a — npr. crontab (`crontab -e`):
 Alati:
 - sudska praksa: `search_case_law`, `get_document`, `list_filters`, `get_stats`
 - zakoni: `get_law_article` (tačan tekst člana), `search_law`
-- podnesci: `list_templates`, `get_template` (šablon + obavezna polja + rokovi + tekst citiranih članova)
+- podnesci: `list_templates`, `get_template` (šablon + obavezna polja + rokovi + tekst citiranih članova + pravila stila), `get_drafting_guide` (ceo pravilnik stila)
 - prompt `sastavi_podnesak(tip, cinjenice)`: šablon → zakoni → praksa → nacrt
 
 Pretraga radi na latinici i ćirilici, sa ili bez dijakritika. Rezultati nose URL izvora.
@@ -85,6 +85,12 @@ u nedeljni cron.
 `{{POLJIMA}}`): tužba (opšta, naknada štete), odgovor na tužbu, žalba, revizija, predlog za
 privremenu meru, krivična prijava, privatna krivična tužba, žalba u krivici, zahtev za zaštitu
 zakonitosti. Novi šablon = novi `.md` fajl; `pytest` proverava format i reference na članove.
+
+`templates/_stil.md` je pravilnik „u duhu advokata”: ton, rubrum, činjenice sa dokazima,
+petitum („USVAJA SE … u celosti, pa se OBAVEZUJE …”), kamata i troškovi, gde sme sudska praksa
+(ne u tužbi; kratko u žalbi/reviziji), razlozi pravnih lekova i lista za proveru. Sekcije
+(`## tuzba`, `## revizija`…) se automatski prilažu uz `get_template`; primedbe advokata se
+unose ovde.
 Server ne generiše tekst sam — to radi klijentski model; nacrt uvek mora da pregleda advokat.
 
 **Claude Code**

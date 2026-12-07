@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 
 from vrhsudrs.chunk import chunk_text
@@ -165,6 +166,46 @@ def test_templates_valid():
             assert resolve_code(law) in LAWS, (t["id"], ref)
         for f in t["polja"]:
             assert {"ime", "opis", "obavezno"} <= set(f), (t["id"], f)
+
+
+def test_style_guide():
+    from vrhsudrs.templates import get_template, load_style, load_templates, style_section
+
+    st = load_style()
+    assert {"opste", "tuzba", "provera"} <= set(st)
+    for tid in load_templates():
+        assert style_section(tid), f"no style section for {tid}"
+        stil = get_template(None, tid, with_laws=False)["stil"]
+        assert stil.startswith("## opste") and "## provera" in stil
+    for tid in ("tuzba-opsta", "tuzba-naknada-stete"):
+        body = load_templates()[tid]["body"]
+        assert "**USVAJA SE** tužbeni zahtev" in body and "u celosti, pa se **OBAVEZUJE**" in body
+    for t in load_templates().values():
+        assert not re.search(r"\b(Tražim|Predlažem|molim)\b", t["body"]), t["id"]
+
+
+def test_style_guide_articles_exist():
+    """Every 'ZPP čl. 192'-style reference in _stil.md names a known law (and, when the real
+    DB has laws synced, an existing article)."""
+    import sqlite3
+
+    from vrhsudrs import config
+    from vrhsudrs.laws import LAWS
+    from vrhsudrs.templates import STYLE_FILE
+
+    refs = set(re.findall(r"\b(ZPP|ZOO|ZKP|KZ|ZIO) čl\. (\d+[a-z]?)", STYLE_FILE.read_text()))
+    assert len(refs) > 15
+    assert {law for law, _ in refs} <= set(LAWS)
+    dbp = config.DATA_DIR / "vrhsudrs.db"
+    if not dbp.exists():
+        return
+    conn = sqlite3.connect(f"file:{dbp}?mode=ro", uri=True, timeout=30)
+    try:
+        have = {(l, n) for l, n in conn.execute("SELECT law_code, num FROM law_articles")}
+    except sqlite3.OperationalError:
+        return
+    if have:
+        assert refs <= have, sorted(refs - have)
 
 
 # ------------------------------------------------------------ Ustavni sud

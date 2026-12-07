@@ -16,7 +16,8 @@ Ili trazi nacrt podneska, npr:
    "Sastavi tuzbu za naknadu stete, ujeo me pas komsije 3.5.2026..."
    "Napravi zalbu na presudu Osnovnog suda u Nisu P 123/2026"
 Claude koristi sablon, tacan tekst clanova zakona (ZPP, ZOO, ZKP, KZ...)
-i praksu Vrhovnog suda. Nacrt UVEK mora da pregleda advokat.
+i praksu Vrhovnog suda, i pise po pravilniku stila kao advokat (petitum,
+kamata, troskovi, bez spiska prakse u tuzbi). Nacrt UVEK mora da pregleda advokat.
 
 Radi i na free Claude tieru.
 

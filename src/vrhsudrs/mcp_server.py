@@ -26,10 +26,8 @@ INSTRUCTIONS = """\
   get_law_article или search_law; никад не измишљај број или текст члана.
 - За тужбу, жалбу, ревизију, кривичну пријаву и сл.: list_templates -> get_template ->
   search_case_law (2-3 релевантне одлуке) -> попуни шаблон чињеницама корисника.
-- Праксу не прилажи нити набрајај у тужби/одговору на тужбу (суд зна право); користи је као
-  подлогу и бројеве предмета дај кориснику у напомени ван текста поднеска. Изузетак: ревизија
-  и жалба, где се пракса може кратко цитирати у образложењу.
-- Петитум тужбе: „УСВАЈА СЕ тужбени захтев тужиоца ... у целости, па се ОБАВЕЗУЈЕ тужени да ...”.
+- Пиши у духу адвоката: get_template враћа правила стила (stil), а get_drafting_guide цело
+  упутство (петитум, камата, трошкови, где сме пракса, провера пре предаје). Обавезно их примени.
 - Ако недостају обавезни подаци (поља шаблона), питај корисника или их остави као {{ПОЉЕ}}.
 - Текст закона још помиње „Врховни касациони суд"; од 2024. то је Врховни суд.
 - Сваки нацрт заврши напоменом да је аутоматски састављен и да га мора проверити адвокат."""
@@ -152,7 +150,9 @@ def list_templates(oblast: Literal["parnica", "krivica"] | None = None) -> list[
 def get_template(id: str) -> dict:
     """One drafting template: skeleton body with {{PLACEHOLDERS}}, required fields (polja),
     deadlines (rokovi), practical notes (napomene), and the full text of the law articles it
-    relies on (clanovi). Also a suggested case-law query (pretraga_prakse) for search_case_law.
+    relies on (clanovi). Also a suggested case-law query (pretraga_prakse) for search_case_law,
+    and the drafting style rules for this type (stil) — follow them: they make the draft read
+    like an attorney's, not a layman's.
 
     Args:
         id: template id from list_templates, e.g. "tuzba-naknada-stete".
@@ -161,6 +161,26 @@ def get_template(id: str) -> dict:
     if t is None:
         return {"error": f"unknown template {id!r}", "available": [x["id"] for x in T.list_templates()]}
     return t
+
+
+@mcp.tool()
+def get_drafting_guide(section: str | None = None) -> dict:
+    """Style rules for writing Serbian court submissions the way an attorney (advokat) does:
+    tone, header (rubrum), facts with evidence, how the petitum must be worded
+    ("USVAJA SE ... u celosti, pa se OBAVEZUJE ..."), interest and costs, when case law may be
+    cited, grounds in appeals, and a pre-submission checklist. get_template already includes
+    the relevant part; use this for the full guide or another section.
+
+    Args:
+        section: e.g. "opste", "tuzba", "revizija", "krivicna-prijava", "provera"; omit for all.
+    """
+    st = {k: v for k, v in T.load_style().items() if not k.startswith("_")}
+    if section is None:
+        return st
+    name = T.style_section(section)
+    if name is None:
+        return {"error": f"unknown section {section!r}", "sections": list(st)}
+    return {name: st[name]}
 
 
 @mcp.tool()
@@ -203,14 +223,15 @@ def sastavi_podnesak(tip: str, cinjenice: str) -> str:
 
 Postupak:
 1. Pozovi list_templates i izaberi šablon koji odgovara tipu podneska.
-2. Pozovi get_template: koristi strukturu tela, obavezna polja (polja), rokove i napomene.
+2. Pozovi get_template: koristi strukturu tela, obavezna polja (polja), rokove, napomene i
+   pravila stila (stil). Piši kao advokat, ne kao stranka — stil je obavezujući.
 3. Članove zakona citiraj samo iz polja 'clanovi' ili preko get_law_article / search_law.
 4. Pozovi search_case_law sa 'pretraga_prakse' iz šablona dopunjenim činjenicama; izaberi 2-3
-   najrelevantnije odluke. U tužbi i odgovoru na tužbu praksu NE navodi u tekstu — brojeve
-   predmeta (sud, datum) daj korisniku u napomeni ispod nacrta. U žalbi/reviziji je kratko citiraj.
-5. Popuni šablon. Podatke koji nedostaju ostavi kao {{{{POLJE}}}} i na kraju ih nabroj.
-6. Upozori na rokove iz šablona koji se odnose na ovaj slučaj.
-7. Na kraju dodaj: "Nacrt je automatski sastavljen i mora ga proveriti advokat pre podnošenja."
+   najrelevantnije odluke. Gde praksa sme u tekst podneska, a gde ide samo u napomenu, piše u stilu.
+5. Popuni šablon. Podatke koji nedostaju ostavi kao [POLJE] i nabroj ih u napomeni.
+6. Prođi listu 'provera' iz stila i ispravi nacrt pre nego što ga predaš.
+7. Ispod nacrta, odvojeno: Napomena za korisnika (podaci koji fale, rokovi, korišćena praksa) i
+   rečenica "Nacrt je automatski sastavljen i mora ga proveriti advokat pre podnošenja."
 """
 
 

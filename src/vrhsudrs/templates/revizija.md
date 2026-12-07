@@ -70,7 +70,7 @@ Revizija se izjavljuje zbog:
 
 ## II. Pogrešna primena materijalnog prava
 
-{{Koji propis je pogrešno primenjen; tekst člana iz get_law_article; stav Vrhovnog suda/VKS sa brojem predmeta i datumom}}
+{{Koji propis je pogrešno primenjen na činjenično stanje koje su utvrdili nižestepeni sudovi (činjenice se u reviziji ne osporavaju i žalbeni navodi se ne ponavljaju); tekst člana iz get_law_article; po potrebi stav Vrhovnog suda/VKS sa brojem predmeta i datumom}}
 
 ## III. Bitna povreda odredaba parničnog postupka
 

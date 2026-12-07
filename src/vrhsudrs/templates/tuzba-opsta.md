@@ -61,8 +61,7 @@ obavezno = true
 {{SUD}}
 {{ADRESA_SUDA}}
 
-**TUŽILAC:** {{TUZILAC_IME}}, iz {{TUZILAC_ADRESA}}, JMBG/MB {{TUZILAC_ID}}
-čiji je punomoćnik {{PUNOMOCNIK}}, advokat iz {{PUNOMOCNIK_ADRESA}} (izostavi ako nema punomoćnika)
+**TUŽILAC:** {{TUZILAC_IME}}, iz {{TUZILAC_ADRESA}}, JMBG/MB {{TUZILAC_ID}}, koga zastupa {{PUNOMOCNIK}}, advokat iz {{PUNOMOCNIK_ADRESA}}, po punomoćju u prilogu (izostavi ako nema punomoćnika)
 
 **TUŽENI:** {{TUZENI_IME}}, iz {{TUZENI_ADRESA}}, JMBG/MB {{TUZENI_ID}}
 
@@ -96,15 +95,13 @@ Na osnovu izloženog, tužilac predlaže da sud, nakon sprovedenog postupka, don
 
 ## P R E S U D U
 
-**USVAJA SE** tužbeni zahtev tužioca {{TUZILAC_IME}} u celosti, pa se **OBAVEZUJE** tuženi {{TUZENI_IME}} da tužiocu {{TUZILAC_IME}} isplati iznos od {{IZNOS}} dinara, sa zakonskom zateznom kamatom počev od {{DATUM_DOSPELOSTI}} pa do isplate, kao i da mu naknadi troškove parničnog postupka, sve u roku od 15 dana od dana prijema pisanog otpravka presude, pod pretnjom prinudnog izvršenja.
+**USVAJA SE** tužbeni zahtev tužioca {{TUZILAC_IME}} u celosti, pa se **OBAVEZUJE** tuženi {{TUZENI_IME}} da tužiocu {{TUZILAC_IME}} isplati iznos od {{IZNOS}} dinara, sa zakonskom zateznom kamatom počev od {{DATUM_DOSPELOSTI}} pa do isplate, kao i da mu naknadi troškove parničnog postupka sa zakonskom zateznom kamatom od dana izvršnosti presude do isplate, sve u roku od 15 dana od dana prijema pisanog otpravka presude, pod pretnjom prinudnog izvršenja.
 
-(Za tužbu za utvrđenje: **UTVRĐUJE SE** da je/da postoji ... što je tuženi dužan da prizna i trpi.)
-
-Troškove postupka tužilac traži i opredeliće ih u toku postupka.
+(Za tužbu za utvrđenje: **UTVRĐUJE SE** da je/da postoji ..., što je tuženi dužan da prizna i trpi. Troškovi se opredeljuju po vrsti i iznosu najkasnije do kraja raspravljanja — ZPP čl. 163.)
 
 U {{MESTO}}, dana {{DATUM}}
 
-&nbsp;&nbsp;&nbsp;&nbsp;Tužilac / punomoćnik
+&nbsp;&nbsp;&nbsp;&nbsp;Punomoćnik tužioca, advokat {{PUNOMOCNIK}} (ili: Tužilac)
 &nbsp;&nbsp;&nbsp;&nbsp;\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
 
 **Prilozi:** dokazi navedeni u tački III; punomoćje; dokaz o uplati sudske takse; primerak tužbe za tuženog.

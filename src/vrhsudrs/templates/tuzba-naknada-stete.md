@@ -56,7 +56,7 @@ obavezno = true
 +++
 {{SUD}}
 
-**TUŽILAC:** {{TUZILAC_IME}}, iz {{TUZILAC_ADRESA}}, JMBG {{TUZILAC_JMBG}}, čiji je punomoćnik {{PUNOMOCNIK}} (izostavi ako nema)
+**TUŽILAC:** {{TUZILAC_IME}}, iz {{TUZILAC_ADRESA}}, JMBG {{TUZILAC_JMBG}}, koga zastupa {{PUNOMOCNIK}}, advokat iz {{PUNOMOCNIK_ADRESA}}, po punomoćju u prilogu (izostavi ako nema punomoćnika)
 
 **TUŽENI:** {{TUZENI_IME}}, iz/sa sedištem u {{TUZENI_ADRESA}}, MB/JMBG {{TUZENI_ID}}
 
@@ -95,24 +95,33 @@ obavezno = true
 
 Tužilac zadržava pravo da tužbeni zahtev precizira nakon izvedenog dokaza veštačenjem.
 
-Predlaže da sud donese
+Na osnovu izloženog, tužilac predlaže da sud, nakon sprovedenog postupka, donese sledeću
 
 ## P R E S U D U
 
-**USVAJA SE** tužbeni zahtev tužioca {{TUZILAC_IME}} u celosti, pa se **OBAVEZUJE** tuženi {{TUZENI_IME}} da tužiocu na ime naknade nematerijalne štete isplati:
+**USVAJA SE** tužbeni zahtev tužioca {{TUZILAC_IME}} iz {{TUZILAC_MESTO}} u celosti, pa se **OBAVEZUJE** tuženi {{TUZENI_IME}} iz {{TUZENI_MESTO}} da tužiocu na ime naknade nematerijalne štete isplati ukupan iznos od {{UKUPNO_NEMATERIJALNA}} dinara, i to:
 - za pretrpljene fizičke bolove iznos od {{IZNOS}} dinara,
 - za pretrpljeni strah iznos od {{IZNOS}} dinara,
-- za umanjenje životne aktivnosti iznos od {{IZNOS}} dinara,
+- za duševne bolove zbog umanjenja životne aktivnosti iznos od {{IZNOS}} dinara,
+- za duševne bolove zbog naruženosti iznos od {{IZNOS}} dinara,
 
-sve sa zakonskom zateznom kamatom od dana presuđenja do isplate;
+sve sa zakonskom zateznom kamatom počev od dana presuđenja pa do isplate;
 
-kao i da mu na ime naknade materijalne štete isplati iznos od {{IZNOS}} dinara sa zakonskom zateznom kamatom od {{DATUM}} do isplate;
+kao i da tužiocu na ime naknade materijalne štete isplati:
+- na ime troškova lečenja iznos od {{IZNOS}} dinara, sa zakonskom zateznom kamatom počev od {{DATUM_RACUNA}} pa do isplate,
+- na ime izmakle koristi iznos od {{IZNOS}} dinara, sa zakonskom zateznom kamatom počev od {{DATUM}} pa do isplate;
 
-i da mu naknadi troškove parničnog postupka, sve u roku od 15 dana od prijema pisanog otpravka presude, pod pretnjom prinudnog izvršenja.
+i da tužiocu naknadi troškove parničnog postupka sa zakonskom zateznom kamatom od dana izvršnosti presude do isplate,
+
+sve u roku od 15 dana od dana prijema pisanog otpravka presude, pod pretnjom prinudnog izvršenja.
+
+(Izostavi vidove štete koji se ne traže; iznosi i datumi moraju biti tačni.)
 
 U {{MESTO}}, dana {{DATUM}}
 
-&nbsp;&nbsp;&nbsp;&nbsp;Tužilac / punomoćnik
+&nbsp;&nbsp;&nbsp;&nbsp;Punomoćnik tužioca, advokat {{PUNOMOCNIK}} (ili: Tužilac {{TUZILAC_IME}})
 &nbsp;&nbsp;&nbsp;&nbsp;\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
 
-**Prilozi:** zapisnik o uviđaju; medicinska dokumentacija; računi; punomoćje; dokaz o uplati takse.
+**Prilozi:** dokazi navedeni uz činjenice; punomoćje; dokaz o uplati sudske takse.
+
+Tužba se podnosi u {{BROJ}} primeraka (za sud i za svakog tuženog), sa prilozima za tuženog.

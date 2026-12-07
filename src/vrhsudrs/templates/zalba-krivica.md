@@ -52,7 +52,7 @@ Presuda se pobija zbog (ZKP čl. 437):
 3. pogrešno i nepotpuno utvrđenog činjeničnog stanja,
 4. odluke o krivičnoj sankciji
 
-(zadrži samo osnove koje obrazlažeš).
+(zadrži samo osnove koje obrazlažeš; za svaki tačan član, stav i tačku ZKP i u čemu se povreda sastoji).
 
 ## O b r a z l o ž e nj e
 
@@ -78,5 +78,5 @@ Sa navedenih razloga predlaže se da drugostepeni sud žalbu **USVOJI**, pobijan
 
 U {{MESTO}}, dana {{DATUM}}
 
-&nbsp;&nbsp;&nbsp;&nbsp;Žalilac / branilac
+&nbsp;&nbsp;&nbsp;&nbsp;Branilac okrivljenog, advokat {{ADVOKAT}} (ili: Žalilac)
 &nbsp;&nbsp;&nbsp;&nbsp;\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_

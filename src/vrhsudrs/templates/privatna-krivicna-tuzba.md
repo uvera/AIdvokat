@@ -44,7 +44,7 @@ obavezno = true
 +++
 {{SUD}}
 
-**PRIVATNI TUŽILAC:** {{PRIVATNI_TUZILAC}}, iz {{ADRESA}}, JMBG {{JMBG}}, čiji je punomoćnik {{PUNOMOCNIK}} (izostavi ako nema)
+**PRIVATNI TUŽILAC:** {{PRIVATNI_TUZILAC}}, iz {{ADRESA}}, JMBG {{JMBG}}, koga zastupa {{PUNOMOCNIK}}, advokat iz {{PUNOMOCNIK_ADRESA}}, po punomoćju u prilogu (izostavi ako nema punomoćnika)
 
 **OKRIVLJENI:** {{OKRIVLJENI}}, sin/kći {{IME_RODITELJA}}, rođen/a {{DATUM_ROĐENJA}} u {{MESTO_ROĐENJA}}, sa prebivalištem u {{ADRESA}}, JMBG {{JMBG}}
 
@@ -54,7 +54,7 @@ zbog krivičnog dela {{NAZIV_DELA}} iz člana {{ČLAN}} Krivičnog zakonika
 
 ## Opis dela
 
-Okrivljeni je dana {{DATUM}}, u {{MESTO}}, {{RADNJA — kratko i konkretno, kao dispozitiv presude}},
+Okrivljeni je dana {{DATUM}}, u {{MESTO}}, svestan svog dela i hteći njegovo izvršenje, {{ZAKONSKI OPIS}} tako što je {{RADNJA — kratko i konkretno, kao dispozitiv presude; kod uvrede tačne reči, mesto i način objavljivanja}},
 
 čime je izvršio krivično delo {{NAZIV_DELA}} iz člana {{ČLAN}} stav {{STAV}} Krivičnog zakonika.
 
@@ -75,7 +75,7 @@ Predlaže da sud zakaže glavni pretres, izvede predložene dokaze, okrivljenog 
 
 U {{MESTO}}, dana {{DATUM}}
 
-&nbsp;&nbsp;&nbsp;&nbsp;Privatni tužilac / punomoćnik
+&nbsp;&nbsp;&nbsp;&nbsp;Punomoćnik privatnog tužioca, advokat {{PUNOMOCNIK}} (ili: Privatni tužilac)
 &nbsp;&nbsp;&nbsp;&nbsp;\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
 
 **Prilozi:** dokazi; primerak za okrivljenog; dokaz o uplati takse; punomoćje.

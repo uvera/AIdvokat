@@ -50,11 +50,49 @@ def parse_template(text: str, name: str = "?") -> dict:
 def load_templates() -> dict[str, dict]:
     out: dict[str, dict] = {}
     for p in sorted(TEMPLATE_DIR.glob("*.md")):
+        if p.name.startswith("_"):
+            continue
         t = parse_template(p.read_text(encoding="utf-8"), p.name)
         if t["id"] != p.stem:
             raise TemplateError(f"{p.name}: id {t['id']!r} must match file name")
         out[t["id"]] = t
     return out
+
+
+STYLE_FILE = TEMPLATE_DIR / "_stil.md"
+STYLE_GENERAL = ("opste",)
+STYLE_CHECK = "provera"
+
+
+@lru_cache(maxsize=1)
+def load_style() -> dict[str, str]:
+    """_stil.md split into sections by '## name' headings ('_uvod' = text before the first)."""
+    out: dict[str, str] = {}
+    key, buf = "_uvod", []
+    for line in STYLE_FILE.read_text(encoding="utf-8").splitlines():
+        if line.startswith("## "):
+            out[key] = "\n".join(buf).strip()
+            key, buf = line[3:].strip(), []
+        else:
+            buf.append(line)
+    out[key] = "\n".join(buf).strip()
+    return out
+
+
+def style_section(template_id: str) -> str | None:
+    """Style section name for a template id: exact match, else its prefix (tuzba-opsta -> tuzba)."""
+    st = load_style()
+    if template_id in st:
+        return template_id
+    head = template_id.split("-")[0]
+    return head if head in st else None
+
+
+def style_for(template_id: str) -> str:
+    """General rules + the section for this template + the pre-submission checklist."""
+    st = load_style()
+    names = [*STYLE_GENERAL, style_section(template_id), STYLE_CHECK]
+    return "\n\n".join(f"## {n}\n{st[n]}" for n in names if n and n in st)
 
 
 def list_templates(oblast: str | None = None) -> list[dict]:
@@ -67,6 +105,7 @@ def get_template(conn, id: str, with_laws: bool = True) -> dict | None:
     if t is None:
         return None
     out = {k: v for k, v in t.items()}
+    out["stil"] = style_for(id)
     if with_laws:
         from .laws import get_article, parse_ref
 

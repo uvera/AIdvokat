@@ -83,5 +83,5 @@ Za sprovođenje mere određuje se javni izvršitelj {{JAVNI_IZVRSITELJ}}, sa sed
 
 U {{MESTO}}, dana {{DATUM}}
 
-&nbsp;&nbsp;&nbsp;&nbsp;Predlagač / punomoćnik
+&nbsp;&nbsp;&nbsp;&nbsp;Punomoćnik predlagača, advokat {{PUNOMOCNIK}} (ili: Predlagač)
 &nbsp;&nbsp;&nbsp;&nbsp;\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_

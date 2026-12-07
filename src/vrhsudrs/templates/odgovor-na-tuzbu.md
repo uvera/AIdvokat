@@ -51,7 +51,7 @@ obavezno = true
 Posl. br. {{BROJ_PREDMETA}}
 
 **TUŽILAC:** {{TUZILAC}}
-**TUŽENI:** {{TUZENI}}, čiji je punomoćnik {{PUNOMOCNIK}} (izostavi ako nema)
+**TUŽENI:** {{TUZENI}}, koga zastupa {{PUNOMOCNIK}}, advokat iz {{PUNOMOCNIK_ADRESA}}, po punomoćju u prilogu (izostavi ako nema punomoćnika)
 
 # ODGOVOR NA TUŽBU
 
@@ -84,9 +84,11 @@ Tuženi **u celosti osporava** tužbeni zahtev, kako po osnovu tako i po visini.
 2. Saslušanje svedoka {{SVEDOK}}
 3. Saslušanje tuženog kao parnične stranke
 
-Predlaže da sud **ODBIJE** tužbeni zahtev kao neosnovan (ili: **ODBACI** tužbu, ako je usvojen procesni prigovor) i obaveže tužioca da tuženom naknadi troškove parničnog postupka.
+Na osnovu izloženog, tuženi predlaže da sud donese presudu kojom se tužbeni zahtev tužioca **ODBIJA** kao neosnovan (ili rešenje kojim se tužba **ODBACUJE**, ako je osnovan procesni prigovor) i **OBAVEZUJE** tužilac da tuženom naknadi troškove parničnog postupka sa zakonskom zateznom kamatom od dana izvršnosti presude do isplate.
+
+(Troškove tuženi mora da traži najkasnije u ovom odgovoru.)
 
 U {{MESTO}}, dana {{DATUM}}
 
-&nbsp;&nbsp;&nbsp;&nbsp;Tuženi / punomoćnik
+&nbsp;&nbsp;&nbsp;&nbsp;Punomoćnik tuženog, advokat {{PUNOMOCNIK}} (ili: Tuženi)
 &nbsp;&nbsp;&nbsp;&nbsp;\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_

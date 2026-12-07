@@ -55,7 +55,7 @@ Presuda se pobija **u celini** / **u stavu {{STAV}} izreke**, zbog:
 2. pogrešno i nepotpuno utvrđenog činjeničnog stanja,
 3. pogrešne primene materijalnog prava
 
-(ZPP čl. 373 — zadrži samo razloge koje stvarno obrazlažeš).
+(ZPP čl. 373 — zadrži samo razloge koje stvarno obrazlažeš; za svaki: tačna odredba, u čemu se povreda sastoji i kako je uticala na odluku — paušalni navodi se ne razmatraju).
 
 ## O b r a z l o ž e nj e
 
@@ -69,11 +69,11 @@ Presuda se pobija **u celini** / **u stavu {{STAV}} izreke**, zbog:
 
 ### 3. Pogrešna primena materijalnog prava
 
-{{Koji propis je sud pogrešno primenio ili nije primenio; tekst člana iz get_law_article; stav Vrhovnog suda sa brojem predmeta i datumom}}
+{{Koji propis je sud pogrešno primenio ili nije primenio; tekst člana iz get_law_article; po potrebi jedan do dva stava Vrhovnog suda sa brojem predmeta i datumom, samo ako podupiru ovaj razlog}}
 
 Iz navedenih razloga žalilac predlaže da drugostepeni sud žalbu **USVOJI** i pobijanu presudu **PREINAČI** tako što će {{ŠTA}}, ili da je **UKINE** i predmet vrati prvostepenom sudu na ponovno suđenje, a da obaveže {{PROTIVNU_STRANKU}} da žaliocu naknadi troškove postupka, uključujući troškove sastava ove žalbe.
 
 U {{MESTO}}, dana {{DATUM}}
 
-&nbsp;&nbsp;&nbsp;&nbsp;Žalilac / punomoćnik
+&nbsp;&nbsp;&nbsp;&nbsp;Punomoćnik {{tužioca/tuženog}}, advokat {{PUNOMOCNIK}} (ili: Žalilac)
 &nbsp;&nbsp;&nbsp;&nbsp;\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
