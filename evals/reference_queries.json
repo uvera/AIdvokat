@@ -1,0 +1,33 @@
+[
+  {
+    "id": "odrzaj-nesavestan-drzalac",
+    "query": "nesavesni držalac kod tužbe za održaj",
+    "prefetch": "несавестан држалац одржај",
+    "relevant_all": ["odrzaj", "nesaves"],
+    "note": "Glavni referentni prompt (zahtev korisnika). Latinica, sa dijakritikom."
+  },
+  {
+    "id": "odrzaj-nesavestan-drzalac-cyr",
+    "query": "несавестан држалац одржај непокретности",
+    "relevant_all": ["odrzaj", "nesaves"],
+    "note": "Isto pitanje ćirilicom — rezultat mora biti nezavisan od pisma."
+  },
+  {
+    "id": "odrzaj-nesavestan-bez-dijakritike",
+    "query": "sticanje svojine odrzajem nesavestan drzalac 20 godina",
+    "relevant_all": ["odrzaj", "nesaves"],
+    "note": "Latinica bez dijakritika, kako se često kuca."
+  },
+  {
+    "id": "otkaz-bolovanje",
+    "query": "otkaz ugovora o radu zbog zloupotrebe bolovanja",
+    "prefetch": "отказ злоупотреба боловања",
+    "relevant_all": ["otkaz", "bolovanj"]
+  },
+  {
+    "id": "nematerijalna-steta-strah",
+    "query": "naknada nematerijalne štete za pretrpljeni strah",
+    "prefetch": "нематеријална штета страх",
+    "relevant_all": ["nematerijaln", "strah"]
+  }
+]

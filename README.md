@@ -1,0 +1,96 @@
+# vrhsudrs
+
+Scraper sudske prakse Vrhovnog suda Srbije (www.vrh.sud.rs) + MCP server za pretragu,
+da Claude Code, Cursor, ChatGPT ili bilo koji MCP klijent koristi praksu kao RAG izvor.
+
+Šta se skuplja:
+- **Odluke** Vrhovnog suda (`sc`), Vrhovnog kasacionog suda (`vks`), Vrhovnog suda Srbije (`vs`)
+- **Bilteni**, **pravna shvatanja/stavovi**, **izabrane sentence**, **ujednačavanje prakse**, referati (PDF → tekst)
+
+Sve živi u jednoj SQLite bazi: `data/vrhsudrs.db` (FTS5 + sqlite-vec).
+
+## Instalacija
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install torch --index-url https://download.pytorch.org/whl/cpu   # samo za embeddings, CPU build
+.venv/bin/pip install -e '.[embed,dev]'      # bez embeddings-a: pip install -e .
+```
+
+## Korišćenje
+
+```bash
+vrhsudrs backfill --years 3          # prvo punjenje (~10h za 3 godine), može da se prekine i nastavi
+vrhsudrs sync                        # periodično: samo novo od referentnog datuma
+vrhsudrs sync --full-listing --sections   # povremeno: kasno objavljene odluke, uklanjanja, bilteni/sentence
+vrhsudrs prefetch "несавестан држалац одржај"   # odmah povuci jednu temu (ćirilica!)
+vrhsudrs search "nesavesni držalac održaj" -k 5
+vrhsudrs eval                        # referentni upiti, evals/reference_queries.json
+vrhsudrs stats
+vrhsudrs export --format md          # Markdown + YAML frontmatter → data/md/
+vrhsudrs export --format jsonl       # chunkovi sa metapodacima → data/chunks.jsonl
+```
+
+(`vrhsudrs` = `.venv/bin/vrhsudrs` ako venv nije aktiviran.)
+
+### Referentni datum / inkrementalno povlačenje
+- `state.max_decision_date:<court>` = najnoviji datum odluke viđen u bazi.
+- `sync` lista samo odluke od `max_decision_date − 90 dana` (odluke se objavljuju sa zakašnjenjem), poredi po URL-u i povlači samo nove.
+- `state.horizon` (postavlja `backfill --since/--years`) = ništa starije se ne povlači, ni u kasnijim sync-ovima. `backfill --since all` ga briše.
+- Prekid (Ctrl+C) je bezbedan: red čekanja su `documents.status='pending'`.
+
+Periodika bez systemd-a — npr. crontab (`crontab -e`):
+```
+0 4 * * *  cd ~/projects/vrhsudrs && .venv/bin/vrhsudrs sync >> data/sync.log 2>&1
+0 5 * * 0  cd ~/projects/vrhsudrs && .venv/bin/vrhsudrs sync --full-listing --sections >> data/sync.log 2>&1
+```
+
+## MCP server
+
+Alati: `search_case_law`, `get_document`, `list_filters`, `get_stats`.
+Pretraga radi na latinici i ćirilici, sa ili bez dijakritika. Rezultati nose URL izvora.
+
+**Claude Code**
+```bash
+claude mcp add vrhsudrs -- ~/projects/vrhsudrs/.venv/bin/vrhsudrs serve-mcp
+```
+
+**Cursor** — `~/.cursor/mcp.json`:
+```json
+{ "mcpServers": { "vrhsudrs": { "command": "/home/dusan/projects/vrhsudrs/.venv/bin/vrhsudrs", "args": ["serve-mcp"] } } }
+```
+
+**ChatGPT / udaljeni klijenti** — HTTP transport, pa javni URL preko tunela:
+```bash
+vrhsudrs serve-mcp --http 127.0.0.1:8765      # endpoint: http://127.0.0.1:8765/mcp
+cloudflared tunnel --url http://127.0.0.1:8765
+```
+
+**Claude Desktop (Windows, bez Pythona)** — jedan `.exe` sa ugrađenim Pythonom i bazom:
+```bash
+./deploy/build_windows.sh        # → dist/vrhsudrs-setup.exe
+```
+Korisnik pokrene `.exe` (raspakuje `vrhsudrs\` folder), pa dupli klik na `INSTALIRAJ.cmd`,
+pa restart Claude Desktop-a. Radi i na free tieru. Detalji: `deploy/win/PROCITAJ.txt`.
+
+Paket je bez `sentence-transformers`/`torch` (~2 GB), pa semantički deo pretrage otpada —
+ostaje BM25, koji je na `evals/` upitima i bio jači.
+
+**Bez MCP-a** — `vrhsudrs export --format md` i ubaci folder kao dokumentaciju/knowledge.
+
+## Podešavanja (env)
+| Var | Default | |
+|---|---|---|
+| `VRHSUDRS_DATA` | `./data` | lokacija baze i PDF-ova |
+| `VRHSUDRS_DELAY` | `2.5` | sekundi između zahteva (robots.txt traži 10) |
+| `VRHSUDRS_LOOKBACK_DAYS` | `90` | koliko unazad od referentnog datuma `sync` gleda |
+| `VRHSUDRS_EMBED_MODEL` | `intfloat/multilingual-e5-small` | `BAAI/bge-m3` = bolje, ~6× sporije na CPU-u |
+| `VRHSUDRS_CHUNK_CHARS` | `1500` | ≈450 tokena, ispod limita od 512 za e5 |
+
+Promena embedding modela automatski gradi vektore ispočetka pri sledećem `vrhsudrs index`.
+
+## Napomene
+- Pretraga je hibridna: BM25 (FTS5, folded latinica) + vektori, spojeni kroz RRF sa težinama
+  `keyword 1.0 / semantic 0.15` (podešeno na `evals/`). Na referentnim upitima keyword deo je jači od e5-small.
+- Sajt sam ima ključnu reč pretragu koja razume samo ćirilicu — zato `prefetch` traži ćirilicu.
+- Ustavni sud i ESLJP su na sajtu samo eksterni linkovi — nisu obuhvaćeni.

@@ -1,0 +1,255 @@
+"""Command-line entry point: `vrhsudrs --help`."""
+
+from __future__ import annotations
+
+import json
+import logging
+from pathlib import Path
+from typing import Optional
+
+import typer
+
+from . import config, db
+from .db import now
+
+app = typer.Typer(add_completion=False, no_args_is_help=True,
+                  help="Scraper + RAG baza sudske prakse Vrhovnog suda Srbije.")
+
+ALL_COURTS = ["sc", "vks", "vs"]
+
+
+@app.callback()
+def _main(verbose: bool = typer.Option(False, "-v", "--verbose")) -> None:
+    logging.basicConfig(
+        level=logging.DEBUG if verbose else logging.INFO,
+        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+    )
+    for name in ("httpx", "httpx2", "huggingface_hub", "sentence_transformers"):
+        logging.getLogger(name).setLevel(logging.WARNING)
+
+
+def _courts(court: Optional[list[str]]) -> list[str]:
+    cs = court or ALL_COURTS
+    bad = [c for c in cs if c not in ALL_COURTS]
+    if bad:
+        raise typer.BadParameter(f"unknown court(s) {bad}; use sc, vks, vs")
+    return cs
+
+
+def _index(conn, embed: bool) -> None:
+    from .chunk import index_pending
+
+    n = index_pending(conn)
+    typer.echo(f"chunked {n} documents")
+    if embed:
+        from . import embed as E
+
+        if E.available():
+            typer.echo(f"embedded {E.embed_pending(conn)} chunks ({config.EMBED_MODEL})")
+        else:
+            typer.echo("embeddings skipped: install with  pip install -e '.[embed]'")
+
+
+@app.command()
+def backfill(
+    court: Optional[list[str]] = typer.Option(None, "--court", "-c", help="sc, vks, vs (repeatable)"),
+    limit: Optional[int] = typer.Option(None, help="max decisions to fetch this run"),
+    skip_listing: bool = typer.Option(False, help="only drain the fetch queue"),
+    since: Optional[str] = typer.Option(None, help="ISO date; keep only decisions from this date on "
+                                        "(saved: later syncs respect it). 'all' clears it."),
+    years: Optional[int] = typer.Option(None, help="shortcut for --since <today - N years>"),
+    index: bool = typer.Option(True, help="chunk/embed after fetching"),
+    embed: bool = typer.Option(True),
+) -> None:
+    """Full initial load. Resumable: interrupt anytime, rerun to continue."""
+    from .http import Client
+    from .sync import Stats, fetch_decisions, record_run, sync_listing
+
+    from datetime import date
+
+    cs = _courts(court)
+    conn, client, st, started = db.connect(), Client(), Stats(), now()
+    if years:
+        t = date.today()
+        since = t.replace(year=t.year - years).isoformat()
+    if since == "all":
+        conn.execute("DELETE FROM state WHERE key='horizon'")
+    elif since:
+        date.fromisoformat(since)
+        db.set_state(conn, "horizon", since)
+    conn.commit()
+    if h := db.get_state(conn, "horizon"):
+        typer.echo(f"horizon: decisions from {h}")
+    try:
+        if not skip_listing:
+            st += sync_listing(client, conn, cs, full=True)
+        st += fetch_decisions(client, conn, limit, cs)
+    finally:
+        record_run(conn, "backfill", started, st)
+        client.close()
+    typer.echo(json.dumps(st.__dict__))
+    if index:
+        _index(conn, embed)
+
+
+@app.command()
+def sync(
+    court: Optional[list[str]] = typer.Option(None, "--court", "-c"),
+    full_listing: bool = typer.Option(False, help="re-list everything (catch late publications/removals)"),
+    sections: bool = typer.Option(False, help="also crawl bulletins/legal positions/sentences"),
+    sections_only: bool = typer.Option(False),
+    limit: Optional[int] = typer.Option(None, help="max decisions to fetch this run"),
+    index: bool = typer.Option(True),
+    embed: bool = typer.Option(True),
+) -> None:
+    """Periodic update from the reference date (newest known decision − lookback)."""
+    from .http import Client
+    from .sync import Stats, crawl_sections, fetch_decisions, record_run, refresh_pdfs, sync_listing
+
+    cs = _courts(court)
+    conn, client, st, started = db.connect(), Client(), Stats(), now()
+    mode = "sections" if sections_only else ("sync-full" if full_listing else "sync")
+    try:
+        if not sections_only:
+            st += sync_listing(client, conn, cs, full=full_listing)
+            st += fetch_decisions(client, conn, limit, cs)
+        if sections or sections_only:
+            st += crawl_sections(client, conn)
+            st += refresh_pdfs(client, conn, check_changes=True)
+    finally:
+        record_run(conn, mode, started, st)
+        client.close()
+    typer.echo(json.dumps(st.__dict__))
+    if index:
+        _index(conn, embed)
+
+
+@app.command()
+def prefetch(
+    keywords: str = typer.Argument(..., help="Cyrillic works best, e.g. 'несавестан држалац одржај'"),
+    court: Optional[list[str]] = typer.Option(None, "--court", "-c"),
+    max_per_court: int = typer.Option(100, help="top-N by the site's relevance ranking"),
+    index: bool = typer.Option(True),
+    embed: bool = typer.Option(True),
+) -> None:
+    """Fetch decisions on one topic now (via the site's search), ahead of the full backfill."""
+    from .http import Client
+    from .sync import Stats, prefetch_keywords, record_run
+
+    cs = _courts(court)
+    conn, client, st, started = db.connect(), Client(), Stats(), now()
+    try:
+        st += prefetch_keywords(client, conn, keywords, cs, max_per_court)
+    finally:
+        record_run(conn, "prefetch", started, st, note=keywords)
+        client.close()
+    typer.echo(json.dumps(st.__dict__))
+    if index:
+        _index(conn, embed)
+
+
+@app.command("eval")
+def eval_cmd(
+    file: Optional[Path] = typer.Option(None, help="reference queries JSON (default evals/reference_queries.json)"),
+    k: int = typer.Option(10, "-k", "--k"),
+    prefetch_first: bool = typer.Option(False, "--prefetch", help="first fetch each query's 'prefetch' topic"),
+    max_per_court: int = typer.Option(50),
+    as_json: bool = typer.Option(False, "--json"),
+) -> None:
+    """Score retrieval on the reference queries (p@k, recall@k, rank of first relevant hit)."""
+    from . import evaluate as E
+
+    queries = E.load(file) if file else E.load()
+    conn = db.connect()
+    if prefetch_first:
+        from .http import Client
+        from .chunk import index_pending
+        from .sync import prefetch_keywords
+
+        client = Client()
+        for q in queries:
+            if q.get("prefetch"):
+                typer.echo(f"prefetch: {q['prefetch']}")
+                prefetch_keywords(client, conn, q["prefetch"], ALL_COURTS, max_per_court)
+        client.close()
+        _index(conn, True)
+    rep = E.run(conn, queries, k)
+    if as_json:
+        typer.echo(json.dumps(rep, ensure_ascii=False, indent=2))
+        return
+    for r in rep:
+        typer.echo(f"\n{r['id']}  ({r['relevant_in_db']} relevant docs in DB)\n  q: {r['query']}")
+        for mode in ("hybrid", "keyword", "semantic"):
+            m = r[mode]
+            typer.echo(f"  {mode:8} p@{k}={m['p@k']:<4} recall@{k}={m['recall@k']}  "
+                       f"first_hit={m['first_hit_rank']}  top={m['top']}")
+
+
+@app.command("index")
+def index_cmd(embed: bool = typer.Option(True)) -> None:
+    """Chunk new/changed documents into the FTS index (and embed if installed)."""
+    _index(db.connect(), embed)
+
+
+@app.command()
+def search(
+    query: str,
+    k: int = typer.Option(5, "-k", "--k", help="number of results"),
+    court: Optional[str] = None,
+    matter: Optional[str] = None,
+    registrant: Optional[str] = None,
+    kind: Optional[str] = None,
+    mode: str = "hybrid",
+) -> None:
+    """Quick search from the terminal (same engine as the MCP tool)."""
+    from .search import search as do
+
+    for r in do(db.connect(), query, k, court=court, matter=matter, registrant=registrant,
+                kind=kind, mode=mode):
+        typer.echo(f"[{r['id']}] {r['case_no'] or r['title']} | {r['court'] or r['kind']} | "
+                   f"{r['decision_date'] or ''}\n    {r['url']}\n    {r['snippet'][:300]}\n")
+
+
+@app.command()
+def export(fmt: str = typer.Option("md", "--format", help="md | jsonl"),
+           out: Path = typer.Option(None, help="output dir (md) or file (jsonl)"),
+           since: Optional[str] = typer.Option(None, help="md only: updated_at >= ISO date")) -> None:
+    """Export documents as Markdown files or chunks as JSONL."""
+    from .export import export_jsonl, export_md
+
+    conn = db.connect()
+    if fmt == "md":
+        n = export_md(conn, out or config.DATA_DIR / "md", since)
+    elif fmt == "jsonl":
+        n = export_jsonl(conn, out or config.DATA_DIR / "chunks.jsonl")
+    else:
+        raise typer.BadParameter("format must be md or jsonl")
+    typer.echo(f"exported {n}")
+
+
+@app.command()
+def stats() -> None:
+    """Coverage and queue status."""
+    conn = db.connect()
+    rows = conn.execute(
+        """SELECT kind, coalesce(court,'-') court, status, count(*) n,
+                  max(decision_date) newest FROM documents GROUP BY 1,2,3 ORDER BY 1,2,3""")
+    for r in rows:
+        typer.echo(f"{r['kind']:15} {r['court']:4} {r['status']:8} {r['n']:7}  {r['newest'] or ''}")
+    ch = conn.execute("SELECT count(*), sum(embedded) FROM chunks").fetchone()
+    typer.echo(f"chunks: {ch[0]}  embedded: {ch[1] or 0}")
+    for r in conn.execute("SELECT key, value FROM state ORDER BY key"):
+        typer.echo(f"state {r['key']} = {r['value']}")
+
+
+@app.command("serve-mcp")
+def serve_mcp(http: Optional[str] = typer.Option(
+        None, help="host:port for streamable HTTP (e.g. 127.0.0.1:8765); default stdio")) -> None:
+    """Run the MCP server."""
+    from .mcp_server import run
+
+    run(http)
+
+
+if __name__ == "__main__":
+    app()

@@ -1,0 +1,41 @@
+vrhsudrs - sudska praksa Vrhovnog suda Srbije za Claude Desktop
+================================================================
+
+Python NE treba da instaliras. Sve je u ovom folderu.
+
+INSTALACIJA (2 koraka)
+----------------------
+1. Dupli klik na  INSTALIRAJ.cmd
+2. Zatvori Claude Desktop skroz (desni klik na ikonicu u tray-u -> Quit),
+   pa ga pokreni ponovo.
+
+Gotovo. Pitaj Claude-a nesto iz sudske prakse, npr:
+   "Nadji praksu Vrhovnog suda o odrzaju nepokretnosti"
+
+Radi i na free Claude tieru.
+
+
+KOMANDNA LINIJA (opciono)
+-------------------------
+   vrhsudrs.cmd search "nesavesni drzalac odrzaj" -k 5
+   vrhsudrs.cmd stats
+   vrhsudrs.cmd sync          (povlaci nove odluke sa sajta)
+
+
+AKO PREMESTIS FOLDER
+--------------------
+Pokreni INSTALIRAJ.cmd ponovo.
+
+
+UKLANJANJE
+----------
+Dupli klik na  obrisi.cmd , pa obrisi ovaj folder.
+
+
+NAPOMENE
+--------
+- Baza je ukljucena (~1.2 GB), nista se ne skida pri instalaciji.
+- Pretraga radi na latinici i cirilici, sa i bez dijakritika.
+- Semanticka (vektorska) pretraga nije u ovom paketu; radi kljucna rec
+  pretraga (BM25), koja je na referentnim upitima i bila jaca.
+- Svaki rezultat nosi URL na vrh.sud.rs kao izvor.
