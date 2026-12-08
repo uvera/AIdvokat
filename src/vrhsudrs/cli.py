@@ -287,6 +287,66 @@ def sync_ustavni_cmd(
         _index(conn, embed)
 
 
+@app.command("portal-links")
+def portal_links_cmd(
+        cookie: str = typer.Option(..., "--cookie", envvar="PORTAL_JSESSIONID",
+                                   help="JSESSIONID after solving the CAPTCHA in a browser"),
+        section: Optional[list[str]] = typer.Option(None, "--section", "-s",
+                                                    help="sudska-praksa, sentence, "
+                                                    "pravna-shvatanja, bilteni-sudske-prakse"),
+        restart: bool = typer.Option(False, help="start from page 1, ignore the saved cursor")) -> None:
+    """List links on sudskapraksa.sud.rs (metadata only; resumes from the saved page)."""
+    from . import portal
+    from .http import Client
+
+    sections = section or list(portal.SECTIONS)
+    bad = [s for s in sections if s not in portal.SECTIONS]
+    if bad:
+        raise typer.BadParameter(f"unknown section(s) {bad}")
+    conn = db.connect()
+    client = Client(cookies={"JSESSIONID": cookie.strip().strip('"')})
+    try:
+        for s in sections:
+            try:
+                typer.echo(json.dumps(portal.list_links(client, conn, s, restart=restart)))
+            except portal.CaptchaRequired as e:
+                typer.echo(f"CAPTCHA ponovo ({e}). Reši je u browseru i pokreni sa novim "
+                           "JSESSIONID-om; nastavlja se od sačuvane strane.", err=True)
+                raise typer.Exit(2)
+    finally:
+        client.close()
+
+
+@app.command("portal-fetch")
+def portal_fetch_cmd(
+        section: Optional[list[str]] = typer.Option(None, "--section", "-s"),
+        limit: Optional[int] = typer.Option(None, help="max files to fetch this run"),
+        skip_supreme: bool = typer.Option(True, help="skip Supreme Court decisions "
+                                          "(already from vrh.sud.rs)"),
+        index: bool = typer.Option(True, help="chunk + embed afterwards"),
+        embed: bool = typer.Option(True)) -> None:
+    """Download full texts of listed sudskapraksa.sud.rs documents (public, no cookie)."""
+    from . import portal
+    from .http import Client
+
+    conn = db.connect()
+    client = Client()
+    started = now()
+    try:
+        res = portal.fetch_pending(client, conn, sections=section, skip_supreme=skip_supreme,
+                                   limit=limit)
+    finally:
+        client.close()
+    conn.execute(
+        """INSERT INTO runs(mode, started_at, finished_at, fetched, errors, note)
+           VALUES('portal',?,?,?,?,?)""",
+        (started, now(), res["fetched"], res["errors"], ",".join(section or [])))
+    conn.commit()
+    typer.echo(json.dumps(res))
+    if index:
+        _index(conn, embed)
+
+
 @app.command("sync-laws")
 def sync_laws_cmd(law: Optional[list[str]] = typer.Option(
         None, "--law", help="law code (ZPP, ZOO, ZKP...); repeatable; default all")) -> None:

@@ -66,9 +66,26 @@ vrhsudrs sync-ustavni          # inkrementalno: samo nove odluke, pa chunk + emb
 ```
 
 Odluke idu u istu bazu kao `court='us'` (registri Уж, IУз...), pa ih `search_case_law`
-nalazi zajedno sa praksom Vrhovnog suda; filter `court="us"`. Apelacioni, viši, Upravni i
-Privredni apelacioni sud objavljuju praksu samo na sudskapraksa.sud.rs, koji je iza
-reCAPTCHA-e — ne preuzima se automatski (potreban zvaničan pristup podacima).
+nalazi zajedno sa praksom Vrhovnog suda; filter `court="us"`.
+
+### Portal sudske prakse (sudskapraksa.sud.rs)
+
+Apelacioni, viši, Upravni i Privredni apelacioni sud: odluke, sentence, pravna shvatanja,
+bilteni. Pretraga (lista) je iza reCAPTCHA-e: rešiš je **ručno u browseru** (prazna
+pretraga), iz DevTools → Application → Cookies kopiraš `JSESSIONID`. CAPTCHA se ne rešava
+automatski. Detalji i fajlovi odluka su javni, za njih cookie ne treba.
+
+```bash
+PORTAL_JSESSIONID=... vrhsudrs portal-links   # lista sve 4 sekcije (~76.700 stavki, ~65 min)
+vrhsudrs portal-fetch                         # .odt/.pdf/.doc → tekst, pa chunk + embedding
+```
+
+- `portal-links` čuva stranu po sekciji (`state.portal:page:<sekcija>`, sort od najstarijeg).
+  Kad sajt ponovo traži CAPTCHA, staje sa kodom 2: reši je ponovo i pokreni sa novim cookie-jem.
+- `portal-fetch` preskače odluke Vrhovnog suda (`--no-skip-supreme` da ih ipak skine), jer
+  već dolaze sa vrh.sud.rs; ostaju `status='removed'` sa napomenom.
+- Stari `.doc` fajlovi idu preko LibreOffice-a (`soffice --headless`).
+- U bazi: `court='portal'`, sud / materija / upisnik u `section_path`.
 
 ### Zakoni i šabloni podnesaka
 

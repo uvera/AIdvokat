@@ -1,8 +1,8 @@
 # Zahtev za pristup portalu sudske prakse (sudskapraksa.sud.rs)
 
 Nacrt zahteva za zvaničan pristup odlukama apelacionih, višh, Upravnog i Privrednog
-apelacionog suda. Portal je pretragom i sentencama zaštićen reCAPTCHA-om, pa se
-automatsko preuzimanje ne radi bez dozvole — CAPTCHA je namerna barijera i ne zaobilazi se.
+apelacionog suda. Portal je pretragom zaštićen reCAPTCHA-om. CAPTCHA se ne zaobilazi: rešava je čovek u
+browseru, a skripta pristojnim tempom koristi tu sesiju (vidi README, „Portal sudske prakse”).
 
 ## Stanje izvora (provereno 07.12.2026)
 
@@ -10,7 +10,7 @@ automatsko preuzimanje ne radi bez dozvole — CAPTCHA je namerna barijera i ne 
 |---|---|---|---|
 | vrh.sud.rs | Vrhovni sud, VKS, VSS | javno, bez CAPTCHA-e | uvučeno (od 2018) |
 | ustavni.sud.rs | Ustavni sud, 21.389 odluka | javno, bez CAPTCHA-e | uvučeno |
-| sudskapraksa.sud.rs | apelacioni (4), viši, Upravni, Privredni apelacioni, Prekršajni apelacioni | reCAPTCHA na pretrazi i sentencama | traži se zvaničan pristup (ovaj zahtev) |
+| sudskapraksa.sud.rs | apelacioni (4), viši, Upravni, Privredni apelacioni, Prekršajni apelacioni | reCAPTCHA samo na listi; detalji i fajlovi javni | lista uz ručno rešenu CAPTCHA-u (`portal-links`), tekstovi `portal-fetch`; zvaničan pristup i dalje poželjan |
 | PIS – sudska praksa | svi nivoi | HTTP 401, plaćena pretplata | ne |
 | sajtovi pojedinih sudova | apelacioni BG, NS, KG | uglavnom linkuju na portal + po neki PDF bilten | ne vredi |
 | osnovni sudovi | — | ne objavljuju odluke sistematski | nema izvora |

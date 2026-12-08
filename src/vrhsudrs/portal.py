@@ -1,0 +1,270 @@
+"""Case-law portal sudskapraksa.sud.rs (appellate, higher, Administrative, Commercial courts).
+
+Only the search listing is behind reCAPTCHA. The user solves it in a browser and passes the
+resulting JSESSIONID; we never solve or bypass the CAPTCHA. When the site asks for it again,
+`CaptchaRequired` stops the run and the page cursor in `state` lets the next run resume.
+Detail pages and the decision files (/download/id/N/file/odluka, .odt/.pdf) are public.
+
+Listing: /<section>/index/perPage/100/page/N?pp=100&sort=date_asc — oldest entry first, so
+already-walked pages stay stable while new entries are appended at the end.
+Stored in `documents` with court='portal'; the breadcrumb (court / matter / registrant) goes
+to section_path.
+"""
+
+from __future__ import annotations
+
+import logging
+import re
+import sqlite3
+from collections.abc import Iterator
+
+from selectolax.lexbor import LexborHTMLParser
+
+from .db import get_state, now, set_state
+from .normalize import fold, parse_date
+
+log = logging.getLogger(__name__)
+
+BASE = "https://sudskapraksa.sud.rs"
+COURT = "portal"
+PAGE_SIZE = 100
+# section -> (documents.kind, file name in the download URL)
+SECTIONS = {
+    "sudska-praksa": ("decision", "odluka"),
+    "sentence": ("sentence", "sentenca"),
+    "pravna-shvatanja": ("legal_position", "odluka"),
+    "bilteni-sudske-prakse": ("bulletin", "odluka"),
+}
+
+
+class CaptchaRequired(Exception):
+    """The portal wants a (new) CAPTCHA: the session is unverified or expired."""
+
+
+def listing_url(section: str, page: int) -> str:
+    return f"{BASE}/{section}/index/perPage/{PAGE_SIZE}/page/{page}?pp={PAGE_SIZE}&sort=date_asc"
+
+
+def doc_url(section: str, nid: int) -> str:
+    return f"{BASE}/{section}/{nid}"
+
+
+def file_url(section: str, nid: int) -> str:
+    return f"{BASE}/{section}/download/id/{nid}/file/{SECTIONS[section][1]}"
+
+
+def is_captcha_page(html: str) -> bool:
+    return "form-search-recaptcha-via-post" in html
+
+
+def parse_total(html: str) -> int | None:
+    m = re.search(r"(\d[\d.]*)\s+резултата|(\d[\d.]*)\s+rezultata", html)
+    if not m:
+        return None
+    return int((m.group(1) or m.group(2)).replace(".", ""))
+
+
+def _text(node) -> str:
+    if not node:
+        return ""
+    html = re.sub(r'<i class="material-icons[^"]*"[^>]*>.*?</i>', "", node.html or "", flags=re.S)
+    return re.sub(r"\s+", " ", LexborHTMLParser(html).text()).strip()
+
+
+def parse_listing(html: str, section: str) -> list[dict]:
+    kind = SECTIONS[section][0]
+    out: list[dict] = []
+    for item in LexborHTMLParser(html).css("div.search-result-item div.panel-body"):
+        a = item.css_first("a.go-details")
+        m = re.search(rf"/{section}/(\d+)", (a.attributes.get("data-href") or "") if a else "")
+        if not m:
+            continue
+        nid = int(m.group(1))
+        ps = [p for p in item.css("p") if not p.css_first("a.preview-text")]
+        crumbs = [_text(x) for x in ps[0].css("a")] if ps else []
+        head = _text(ps[1]) if len(ps) > 1 else ""   # 'Пресуда Гж1 2766/2023 од 10. 10. 2023.'
+        title_p = item.css_first("p[style*='font-weight']")
+        title = _text(title_p)[:300] if title_p else head
+        cm = re.search(r"(\S+\s+\d+/\d{4})", head) if kind in ("decision", "sentence") else None
+        case_no = cm.group(1) if cm else None
+        reg = re.match(r"^(\S+?)\s+-\s+", crumbs[2]) if len(crumbs) > 2 else None
+        out.append({
+            "url": doc_url(section, nid), "kind": kind, "nid": nid,
+            "title": title or head, "court": COURT,
+            "matter": crumbs[1] if len(crumbs) > 1 else None,
+            "registrant": reg.group(1) if reg else None,
+            "case_no": case_no, "case_key": fold(case_no) if case_no else None,
+            "decision_date": parse_date(head.split(" од ")[-1] if " од " in head else head),
+            "section_path": " / ".join(crumbs) or None,
+        })
+    return out
+
+
+def upsert(conn: sqlite3.Connection, it: dict, ts: str) -> bool:
+    new = conn.execute("SELECT 1 FROM documents WHERE url=?", (it["url"],)).fetchone() is None
+    conn.execute(
+        """INSERT INTO documents(url, kind, nid, title, court, matter, registrant, case_no,
+                                 case_key, decision_date, section_path, status, first_seen_at,
+                                 last_listed_at)
+           VALUES(:url,:kind,:nid,:title,:court,:matter,:registrant,:case_no,:case_key,
+                  :decision_date,:section_path,'pending',:ts,:ts)
+           ON CONFLICT(url) DO UPDATE SET title=excluded.title, matter=excluded.matter,
+             registrant=excluded.registrant, case_no=excluded.case_no,
+             case_key=excluded.case_key, section_path=excluded.section_path,
+             decision_date=coalesce(excluded.decision_date, documents.decision_date),
+             last_listed_at=excluded.last_listed_at""",
+        {**it, "ts": ts})
+    return new
+
+
+def iter_pages(client, section: str, start: int) -> Iterator[tuple[int, int | None, list[dict]]]:
+    page, last = start, None
+    while last is None or page <= last:
+        r = client.get(listing_url(section, page))
+        r.raise_for_status()
+        if is_captcha_page(r.text):
+            raise CaptchaRequired(f"{section} page {page}")
+        total = parse_total(r.text)
+        if total is not None:
+            last = max(1, -(-total // PAGE_SIZE))
+        items = parse_listing(r.text, section)
+        yield page, total, items
+        if not items:
+            return
+        page += 1
+
+
+def list_links(client, conn: sqlite3.Connection, section: str, *, restart: bool = False) -> dict:
+    """Walk the listing of one section from the saved page cursor; returns counts."""
+    key = f"portal:page:{section}"
+    start = 1 if restart else int(get_state(conn, key) or 1)
+    ts = now()
+    listed = new = 0
+    for page, total, items in iter_pages(client, section, start):
+        for it in items:
+            listed += 1
+            new += upsert(conn, it, ts)
+        # Resume from this page next time: the last page may still be filling up.
+        set_state(conn, key, str(page))
+        conn.commit()
+        if page % 10 == 0 or page == start:
+            log.info("portal %s: page %d (%s on site), listed %d, new %d",
+                     section, page, total, listed, new)
+    return {"section": section, "listed": listed, "new": new}
+
+
+# ---- full texts (public, no cookie) ----
+
+_ODT_BREAK = re.compile(r"<text:(?:p|h)\b[^>]*/>|</text:(?:p|h)>|<text:line-break/>")
+_ODT_SPACE = re.compile(r'<text:s(?: text:c="(\d+)")?/>')
+_DOCX_BREAK = re.compile(r"</w:p>|<w:br/>")
+
+
+def file_to_text(data: bytes, content_type: str = "") -> str:
+    """Text of a downloaded decision file: .odt, .docx or .pdf (by magic bytes)."""
+    import html as _html
+    import io
+    import zipfile
+
+    from .normalize import clean_text
+
+    if data[:4] == b"%PDF":
+        import pymupdf
+
+        with pymupdf.open(stream=data, filetype="pdf") as doc:
+            return clean_text("\n\n".join(p.get_text("text") for p in doc))
+    if data[:2] == b"PK":
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            names = z.namelist()
+            if "content.xml" in names:
+                xml = z.read("content.xml").decode("utf-8")
+                xml = xml.split("<office:body>", 1)[-1]
+                xml = _ODT_SPACE.sub(lambda m: " " * int(m.group(1) or 1), xml)
+                xml = xml.replace("<text:tab/>", "\t")
+                xml = _ODT_BREAK.sub("\n", xml)
+            elif "word/document.xml" in names:
+                xml = _DOCX_BREAK.sub("\n", z.read("word/document.xml").decode("utf-8"))
+            else:
+                raise ValueError(f"unknown zip document: {names[:5]}")
+        return clean_text(_html.unescape(re.sub(r"<[^>]+>", "", xml)))
+    if data[:8] == b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1" or data[:5] == b"{\\rtf":
+        return clean_text(_soffice_text(data))
+    raise ValueError(f"unsupported file type {content_type!r} ({data[:8]!r})")
+
+
+def _soffice_text(data: bytes) -> str:
+    """Old Word .doc / .rtf -> text via LibreOffice headless (separate profile per call)."""
+    import shutil
+    import subprocess
+    import tempfile
+    from pathlib import Path
+
+    exe = shutil.which("soffice") or shutil.which("libreoffice")
+    if not exe:
+        raise ValueError("legacy .doc/.rtf needs LibreOffice (soffice) installed")
+    with tempfile.TemporaryDirectory() as tmp:
+        src = Path(tmp) / "in.doc"
+        src.write_bytes(data)
+        subprocess.run(
+            [exe, f"-env:UserInstallation=file://{tmp}/profile", "--headless",
+             "--convert-to", "txt:Text (encoded):UTF8", "--outdir", tmp, str(src)],
+            check=True, capture_output=True, timeout=120)
+        return (Path(tmp) / "in.txt").read_text(encoding="utf-8-sig", errors="replace")
+
+
+def section_of(url: str) -> str:
+    return url[len(BASE) + 1:].split("/", 1)[0]
+
+
+def fetch_pending(client, conn: sqlite3.Connection, *, sections: list[str] | None = None,
+                  skip_supreme: bool = True, limit: int | None = None) -> dict:
+    """Download files of listed portal documents (status pending / retryable error).
+
+    skip_supreme: Supreme Court decisions are already fetched from vrh.sud.rs; mark them
+    'removed' with a note instead of downloading them again.
+    """
+    from .sync import MAX_ATTEMPTS, sha
+
+    if skip_supreme:
+        n = conn.execute(
+            """UPDATE documents SET status='removed', last_error='duplicate: vrh.sud.rs'
+               WHERE court=? AND kind='decision' AND status='pending'
+               AND (section_path LIKE 'Врховни суд /%' OR section_path LIKE 'Врховни касациони суд /%'
+                    OR section_path LIKE 'Врховни суд Србије /%')""", (COURT,)).rowcount
+        conn.commit()
+        if n:
+            log.info("portal: %d Supreme Court decisions skipped (already from vrh.sud.rs)", n)
+    secs = sections or list(SECTIONS)
+    marks = ",".join("?" * len(secs))
+    sql = f"""SELECT id, url, nid FROM documents WHERE court=?
+              AND (status='pending' OR (status='error' AND attempts<{MAX_ATTEMPTS}))
+              AND substr(url, {len(BASE) + 2}, instr(substr(url, {len(BASE) + 2}), '/') - 1)
+                  IN ({marks})
+              ORDER BY decision_date DESC, id"""
+    if limit:
+        sql += f" LIMIT {int(limit)}"
+    rows = conn.execute(sql, (COURT, *secs)).fetchall()
+    log.info("portal: %d to fetch", len(rows))
+    fetched = errors = 0
+    for i, row in enumerate(rows, 1):
+        try:
+            r = client.get(file_url(section_of(row["url"]), row["nid"]))
+            r.raise_for_status()
+            text = file_to_text(r.content, r.headers.get("content-type", ""))
+            if not text:
+                raise ValueError("empty text")
+            conn.execute(
+                """UPDATE documents SET text=?, content_hash=?, status='ok', last_error=NULL,
+                   fetched_at=?, updated_at=? WHERE id=?""",
+                (text, sha(text), now(), now(), row["id"]))
+            fetched += 1
+        except Exception as e:  # noqa: BLE001 — record and move on
+            errors += 1
+            log.warning("portal %s: %s", row["url"], e)
+            conn.execute(
+                "UPDATE documents SET status='error', attempts=attempts+1, last_error=? WHERE id=?",
+                (str(e)[:500], row["id"]))
+        conn.commit()
+        if i % 100 == 0:
+            log.info("portal: %d/%d fetched (errors %d)", i, len(rows), errors)
+    return {"fetched": fetched, "errors": errors}

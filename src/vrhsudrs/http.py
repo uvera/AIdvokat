@@ -20,7 +20,8 @@ class FetchError(Exception):
 
 
 class Client:
-    def __init__(self, delay: float = config.DELAY, max_attempts: int = 6):
+    def __init__(self, delay: float = config.DELAY, max_attempts: int = 6,
+                 cookies: dict[str, str] | None = None):
         self.delay = delay
         self.max_attempts = max_attempts
         self._last = 0.0
@@ -33,6 +34,7 @@ class Client:
                 "User-Agent": config.USER_AGENT,
                 "Accept-Language": "sr,en;q=0.5",
             },
+            cookies=cookies,
         )
 
     def _wait(self) -> None:

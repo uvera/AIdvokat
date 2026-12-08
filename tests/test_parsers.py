@@ -248,3 +248,36 @@ def test_ustavni_store_and_index(tmp_path):
     assert index_pending(conn) == 1
     hits = S.search(conn, "suđenje u razumnom roku ustavna žalba", 5, court="us", mode="keyword")
     assert hits and hits[0]["court"] == "Уставни суд"
+
+
+def test_portal_listing():
+    from vrhsudrs import portal
+
+    html = read("portal_listing.html")
+    assert portal.parse_total(html) == 76209
+    assert not portal.is_captcha_page(html)
+    items = portal.parse_listing(html, "sudska-praksa")
+    assert len(items) == 3
+    it = items[1]
+    assert it["url"] == "https://sudskapraksa.sud.rs/sudska-praksa/648251"
+    assert it["kind"] == "decision" and it["court"] == "portal"
+    assert it["case_no"] == "Кд 55/2026" and it["registrant"] == "Кд"
+    assert it["decision_date"] == "2026-02-10"
+    assert it["section_path"].startswith("Врховни суд / Кривична материја")
+    assert it["title"] == "Решење Кд 55/2026 од 10. 02. 2026."
+    assert portal.file_url("sentence", 1) == "https://sudskapraksa.sud.rs/sentence/download/id/1/file/sentenca"
+
+
+def test_portal_captcha_and_odt():
+    import io
+    import zipfile
+
+    from vrhsudrs import portal
+
+    assert portal.is_captcha_page('<form class="form-search-recaptcha-via-post">')
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("content.xml", '<office:document-content><office:body><text:p>Гж 1/2024'
+                   '</text:p><text:p>У ИМЕ<text:s text:c="2"/>НАРОДА</text:p></office:body>'
+                   '</office:document-content>')
+    assert portal.file_to_text(buf.getvalue()) == "Гж 1/2024\nУ ИМЕ НАРОДА"
