@@ -60,6 +60,20 @@ Okrivljeni je dana {{DATUM}}, u {{MESTO}}, svestan svog dela i hteći njegovo iz
 
 Privatni tužilac je za delo i učinioca saznao dana {{DATUM_SAZNANJA}}, te je tužba podneta u roku iz ZKP čl. 65 st. 2.
 
+## Obrazloženje
+
+(Obavezno: za SVAKO obeležje dela poseban pasus — obeležje iz člana KZ (get_law_article) → koja činjenica ga ispunjava → dokaz.)
+
+{{1. Radnja izvršenja: zakon traži „...”; okrivljeni je ... (kod uvrede: tačne reči i zašto su objektivno uvredljive); dokaz: ...}}
+
+{{2. Javnost / pred više lica / putem mreže (ako je kvalifikatorna okolnost): ...; dokaz: ...}}
+
+{{3. Umišljaj: okrivljeni je bio svestan ... i hteo ..., što proizlazi iz ...}}
+
+{{4. Nema osnova isključenja protivpravnosti ili kažnjivosti (npr. kod uvrede — izjava nije data u ozbiljnoj kritici ni u vršenju službene dužnosti, KZ čl. 170 st. 4).}}
+
+{{5. Posledice po privatnog tužioca i zašto je predložena sankcija primerena.}}
+
 ## Predlog dokaza
 
 1. Saslušanje privatnog tužioca — o okolnostima {{OKOLNOSTI}}

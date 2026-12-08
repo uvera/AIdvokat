@@ -89,9 +89,39 @@ obavezno = true
 - izgubljena zarada / izmakla korist: {{IZNOS}} dinara — *Dokaz:* potvrda poslodavca
 - šteta na stvarima: {{IZNOS}} dinara — *Dokaz:* račun/veštačenje
 
-## III. Pravni osnov
+## III. Obrazloženje tužbenog zahteva
 
-{{ČLANOVI ZOO kako ih vraća get_law_article (154, 155, 185, 189, 200 ...) — kratko, bez spiska sudske prakse}}
+(Svaki podnaslov je obavezan. Piši po šemi A-B-V-G: pravilo iz zakona → činjenice ovog predmeta → dokaz → zaključak. Bez spiska sudske prakse; praksu o iznosima daj u Napomeni za korisnika.)
+
+### 1. Osnov odgovornosti tuženog
+
+{{A. Pravilo: ZOO čl. 154 st. 1 (krivica — krivica se pretpostavlja) ili ZOO čl. 154 st. 2 i ZOO čl. 173 (opasna stvar/delatnost — objektivna odgovornost); za osiguravača: direktna tužba protiv osiguravača po zakonu o obaveznom osiguranju. Tekst iz get_law_article.}}
+
+{{B. Činjenice: šta je tuženi tačno uradio ili propustio i zašto to ispunjava uslov (npr. „Tuženi je kao vozač prošao kroz crveno svetlo, čime je postupio protivno pravilima saobraćaja”; ili „Tuženi je vlasnik psa / imalac vozila, koje je opasna stvar”).}}
+
+{{V. Dokaz: zapisnik o uviđaju, presuda u krivičnom/prekršajnom postupku, svedoci, veštačenje saobraćajne struke.}}
+
+{{G. Zaključak: „Tuženi je odgovoran za štetu po osnovu ... . Tužilac ničim nije doprineo nastanku štete.”}}
+
+### 2. Uzročna veza
+
+{{Kako je baš ovaj događaj prouzrokovao baš ove povrede i troškove (datum povrede = datum događaja; lečenje počelo odmah; nema ranijih povreda istog dela tela). Dokaz: medicinska dokumentacija od dana događaja, veštačenje medicinske struke.}}
+
+### 3. Visina nematerijalne štete (ZOO čl. 200)
+
+{{Za SVAKI vid štete poseban pasus: (a) fizički bolovi — koliko dana jakog, srednjeg i slabog intenziteta, koje intervencije (operacije, imobilizacija, fizikalna terapija); (b) strah — primarni (u trenutku događaja) i sekundarni (tokom lečenja), intenzitet i trajanje; (c) umanjenje životne aktivnosti — procenat i šta tužilac više ne može (posao, sport, svakodnevni poslovi); (d) naruženost — stepen i gde se ožiljak vidi. Za svaki: traženi iznos i zašto je primeren (ZOO čl. 200 st. 2: značaj povređenog dobra i cilj naknade).}}
+
+### 4. Visina materijalne štete (ZOO čl. 185, ZOO čl. 189, ZOO čl. 195)
+
+{{Za SVAKU stavku: iznos, šta obuhvata i dokaz (račun br. ... od ..., potvrda poslodavca o razlici u zaradi za period ...). Ako se visina utvrđuje veštačenjem — navedi to.}}
+
+### 5. Kamata
+
+{{Nematerijalna šteta: od dana presuđenja, jer se visina određuje prema cenama u tom trenutku. Materijalna: od dana nastanka troška/štete (ZOO čl. 186), po svakoj stavci posebno; zatezna kamata po ZOO čl. 277.}}
+
+### 6. Troškovi postupka
+
+Tužilac traži naknadu troškova parničnog postupka (ZPP čl. 153), koje će opredeliti po vrsti i iznosu do kraja glavne rasprave (ZPP čl. 163).
 
 Tužilac zadržava pravo da tužbeni zahtev precizira nakon izvedenog dokaza veštačenjem.
 

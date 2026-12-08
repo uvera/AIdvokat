@@ -28,10 +28,38 @@ Vodič za samozastupanje (MDULS). Članovi zakona su provereni u bazi; sve ostal
 **Telo**
 - Činjenice numerisane, hronološki. Posle svake: „*Dokaz:* …” sa konkretnim dokazom
   (isprava sa datumom, svedok sa imenom i adresom, veštačenje sa strukom i okolnostima).
-- Pravni osnov kratko: član i zakon (npr. ZOO čl. 154, ZOO čl. 200), jedna do tri rečenice.
-  Sud nije vezan pravnim osnovom koji stranka navede (ZPP čl. 192 traži zahtev, činjenice i
-  dokaze, ne pravnu argumentaciju) — zato se ne piše pravna rasprava u tužbi.
 - Zakon citiraj samo kako ga vrati get_law_article; ne prepisuj ceo član, parafraziraj suštinu.
+
+**Obrazloženje je obavezno i potpuno (primedba advokata: „nema obrazloženja ničega”)**
+- Podnesak bez obrazloženja je neupotrebljiv. Kratke rečenice da, kratko obrazloženje ne.
+- Svaki odeljak i podnaslov šablona MORA postojati u nacrtu. Ako fali podatak, upiši [POLJE],
+  ali odeljak ne briši i ne skraćuj. Odeljak se izostavlja samo kad šablon kaže „izostavi ako…”.
+- Svaka stavka petituma/predloga ima svoj pasus obrazloženja (osnov, visina, kamata, troškovi).
+- Obrazloženje zahteva piše se po šemi **A-B-V-G**, za svaki uslov posebno:
+  - **A. Pravilo** — šta propisuje član (iz get_law_article), npr. „Prema ZOO čl. 154 st. 1,
+    ko drugome prouzrokuje štetu dužan je naknaditi je, ukoliko ne dokaže da je šteta nastala
+    bez njegove krivice.”
+  - **B. Činjenice** — koje činjenice ovog predmeta ispunjavaju taj uslov, konkretno (ko, šta,
+    kada): „Tuženi je 12.03.2026. godine, upravljajući vozilom reg. oznake …, prošao kroz
+    crveno svetlo i udario tužioca na pešačkom prelazu.”
+  - **V. Dokaz** — čime se to dokazuje: „što se dokazuje zapisnikom o uviđaju PU Niš
+    br. … i iskazom svedoka …”.
+  - **G. Zaključak** — vezan za tačno određen deo petituma: „Time su ispunjeni uslovi
+    odgovornosti tuženog, pa je zahtev iz stava 1 petituma osnovan po osnovu.”
+- Visina se obrazlaže za svaku stavku posebno: iznos + kako je izračunat ili zašto je
+  primeren (dokumentacija, trajanje i intenzitet, praksa suda u sličnim slučajevima — bez
+  navođenja brojeva presuda u tužbi).
+- Kamata se obrazlaže: od kog datuma i zašto (dospelost — ZOO čl. 186 za štetu, ZOO čl. 324
+  za ugovorne obaveze; zatezna kamata — ZOO čl. 277).
+- Pravni lek (žalba, revizija, ZZZ) obrazlaže se po šemi **P-N-Z-U**, za svaki razlog posebno:
+  - **P. Pobijano** — šta je sud utvrdio ili zaključio, sa mestom u presudi („na strani 4,
+    pasus 2 obrazloženja prvostepeni sud zaključuje da …”).
+  - **N. Nepravilnost** — zašto je to pogrešno: koja odredba je povređena i šta stoji u
+    spisima (dokaz, zapisnik sa stranom), šta sud nije ocenio (ZPP čl. 8; ZKP čl. 16).
+  - **Z. Zaključak** — kako je trebalo pravilno da glasi utvrđenje ili primena prava.
+  - **U. Uticaj** — da je sud postupio pravilno, doneo bi drugačiju odluku, i kakvu.
+- Za odgovor na tužbu: za svaki navod tužbe — šta tužilac tvrdi, zašto nije tačno ili ne
+  vodi usvajanju zahteva (A-B-V-G iz ugla tuženog), i na kome je teret dokazivanja (ZPP čl. 231).
 
 **Sudska praksa**
 - NE prilaže se i NE nabraja u tužbi, odgovoru na tužbu ni predlogu: bez spiska presuda, bez
@@ -206,3 +234,8 @@ Pre nego što predaš nacrt, proveri (greške neuke stranke):
    objašnjenjem u čemu se sastoji, rok proveren.
 9. Nema „ja”, „molim”, emocija, nagađanja; nema nepopunjenih polja bez oznake [U ZAGRADAMA].
 10. Napomena za korisnika je odvojena od teksta podneska.
+11. Svi odeljci i podnaslovi šablona postoje (nijedan nije preskočen ni sažet u jednu rečenicu).
+12. Svaka stavka petituma/predloga ima obrazloženje po A-B-V-G: pravilo, činjenice, dokaz,
+    zaključak. Ako neka stavka nema pasus obrazloženja, dopiši ga.
+13. Pravni lek: svaki razlog ima sva četiri dela P-N-Z-U i najmanje tri pasusa.
+14. Visina: svaki iznos ima objašnjenje kako je dobijen; kamata ima početni datum i razlog.

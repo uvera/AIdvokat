@@ -74,9 +74,21 @@ Tuženi **u celosti osporava** tužbeni zahtev, kako po osnovu tako i po visini.
 2. {{DALJI_NAVOD}}
    *Dokaz:* {{DOKAZ}}
 
-## IV. Pravni stav tuženog
+## IV. Obrazloženje osporavanja
 
-{{ČLANOVI ZAKONA kako ih vraća get_law_article — kratko, bez spiska sudske prakse}}
+(Obavezno. Za SVAKI deo tužbenog zahteva poseban podnaslov. Bez spiska sudske prakse.)
+
+### 1. Osnov zahteva nije ispunjen
+
+{{Šta tužilac tvrdi kao osnov → koji uslov iz člana zakona (get_law_article) nije ispunjen → koja činjenica to pokazuje → dokaz → zaključak: „zahtev je neosnovan po osnovu”. Teret dokazivanja te činjenice je na tužiocu (ZPP čl. 231).}}
+
+### 2. Visina zahteva je preterana ili nedokazana
+
+{{Za svaki iznos iz tužbe: zašto je previsok ili nedokazan (nema računa, obračun pogrešan, iznos veći od uobičajenog za takav vid štete, doprinos oštećenog — ZOO čl. 192). Izostavi samo ako se osporava isključivo osnov.}}
+
+### 3. Kamata i troškovi
+
+{{Ako kamata teče od pogrešnog datuma — od kog datuma bi tekla i zašto (ZOO čl. 324, ZOO čl. 186). Zahtev tuženog za troškove (ZPP čl. 153).}}
 
 ## V. Predlog dokaza
 

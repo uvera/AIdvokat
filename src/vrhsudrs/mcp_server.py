@@ -228,8 +228,12 @@ Postupak:
 3. Članove zakona citiraj samo iz polja 'clanovi' ili preko get_law_article / search_law.
 4. Pozovi search_case_law sa 'pretraga_prakse' iz šablona dopunjenim činjenicama; izaberi 2-3
    najrelevantnije odluke. Gde praksa sme u tekst podneska, a gde ide samo u napomenu, piše u stilu.
-5. Popuni šablon. Podatke koji nedostaju ostavi kao [POLJE] i nabroj ih u napomeni.
-6. Prođi listu 'provera' iz stila i ispravi nacrt pre nego što ga predaš.
+5. Popuni šablon ODELJAK PO ODELJAK: svaki naslov i podnaslov šablona mora postojati u nacrtu,
+   nijedan ne preskači i ne sažimaj. Tekst u {{...}} je uputstvo šta da napišeš — zameni ga
+   punim pasusima. Obrazloženje zahteva piši po šemi A-B-V-G (pravilo, činjenice, dokaz,
+   zaključak), pravnog leka po šemi P-N-Z-U (pobijano, nepravilnost, zaključak, uticaj).
+   Podatke koji nedostaju ostavi kao [POLJE] i nabroj ih u napomeni.
+6. Prođi listu 'provera' iz stila stavku po stavku i dopiši sve što fali pre nego što predaš.
 7. Ispod nacrta, odvojeno: Napomena za korisnika (podaci koji fale, rokovi, korišćena praksa) i
    rečenica "Nacrt je automatski sastavljen i mora ga proveriti advokat pre podnošenja."
 """

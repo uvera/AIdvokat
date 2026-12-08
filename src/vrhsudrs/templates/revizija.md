@@ -70,11 +70,17 @@ Revizija se izjavljuje zbog:
 
 ## II. Pogrešna primena materijalnog prava
 
-{{Koji propis je pogrešno primenjen na činjenično stanje koje su utvrdili nižestepeni sudovi (činjenice se u reviziji ne osporavaju i žalbeni navodi se ne ponavljaju); tekst člana iz get_law_article; po potrebi stav Vrhovnog suda/VKS sa brojem predmeta i datumom}}
+(Po šemi P-N-Z-U, najmanje tri pasusa. Činjenice se u reviziji ne osporavaju i žalbeni navodi se ne ponavljaju.)
+
+{{P: koji propis je drugostepeni sud primenio i kako ga je tumačio (strana, pasus presude).}}
+
+{{N: tekst člana iz get_law_article; zašto na činjenice koje su utvrdili nižestepeni sudovi treba primeniti drugi propis ili isti propis drugačije; po potrebi stav Vrhovnog suda/VKS sa brojem predmeta i datumom.}}
+
+{{Z i U: pravilna primena prava i odluka do koje vodi.}}
 
 ## III. Bitna povreda odredaba parničnog postupka
 
-{{Samo povrede iz ZPP čl. 407 st. 1; izostavi odeljak ako ih nema}}
+{{Samo povrede iz ZPP čl. 407 st. 1, po šemi P-N-Z-U; izostavi odeljak ako ih nema}}
 
 Predlaže da Vrhovni sud reviziju **USVOJI** i presude nižestepenih sudova **PREINAČI** tako što će {{ŠTA}}, odnosno da ih **UKINE** i predmet vrati na ponovno suđenje, i obaveže {{PROTIVNU_STRANKU}} da naknadi troškove postupka, uključujući troškove sastava revizije.
 

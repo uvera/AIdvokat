@@ -59,17 +59,31 @@ Presuda se pobija **u celini** / **u stavu {{STAV}} izreke**, zbog:
 
 ## O b r a z l o ž e nj e
 
+(Svaki razlog po šemi P-N-Z-U, najmanje tri pasusa: P — šta je sud utvrdio/zaključio i gde u presudi; N — zašto je to pogrešno, sa odredbom i dokazom iz spisa; Z — kako je pravilno; U — kako je to uticalo na odluku. Paušalni navodi se ne razmatraju.)
+
 ### 1. Bitna povreda odredaba parničnog postupka
 
-{{Navedi tačku ZPP čl. 374 st. 2 ili relativnu povredu iz st. 1; npr. presuda nema razloga o odlučnim činjenicama, razlozi su protivrečni izreci ...}}
+{{P: „Prvostepeni sud je na strani ... obrazloženja ...”}}
+
+{{N: koja tačka ZPP čl. 374 st. 2 (npr. tač. 12 — presuda nema razloga o odlučnim činjenicama, razlozi su nejasni ili protivrečni izreci) ili relativna povreda iz ZPP čl. 374 st. 1 (sud nije primenio odredbu ... a to je moglo uticati na zakonitost presude); šta tačno nedostaje ili je protivrečno.}}
+
+{{Z i U: šta je sud morao da uradi i da bi tada doneo drugačiju odluku.}}
 
 ### 2. Pogrešno i nepotpuno utvrđeno činjenično stanje
 
-{{Koje odlučne činjenice je sud pogrešno utvrdio, koje dokaze nije izveo ili je pogrešno ocenio i zašto}}
+{{P: koju odlučnu činjenicu je sud utvrdio i na osnovu kog dokaza.}}
+
+{{N: koji dokaz to opovrgava (zapisnik od ..., strana ...; iskaz svedoka ...; nalaz veštaka ...), koji predloženi dokaz nije izveden i zašto je bio bitan, zašto je ocena dokaza protivna ZPP čl. 8 (nije cenjen svaki dokaz zasebno i svi zajedno).}}
+
+{{Z i U: kakvo bi bilo pravilno utvrđenje i kakva bi bila odluka.}}
 
 ### 3. Pogrešna primena materijalnog prava
 
-{{Koji propis je sud pogrešno primenio ili nije primenio; tekst člana iz get_law_article; po potrebi jedan do dva stava Vrhovnog suda sa brojem predmeta i datumom, samo ako podupiru ovaj razlog}}
+{{P: koji propis je sud primenio i kako ga je tumačio.}}
+
+{{N: tekst člana iz get_law_article; zašto na utvrđene činjenice treba primeniti drugi propis ili isti propis drugačije; po potrebi jedan do dva stava Vrhovnog suda sa brojem predmeta i datumom, samo ako podupiru ovaj razlog.}}
+
+{{Z i U: pravilna primena prava vodi usvajanju/odbijanju zahteva u ... .}}
 
 Iz navedenih razloga žalilac predlaže da drugostepeni sud žalbu **USVOJI** i pobijanu presudu **PREINAČI** tako što će {{ŠTA}}, ili da je **UKINE** i predmet vrati prvostepenom sudu na ponovno suđenje, a da obaveže {{PROTIVNU_STRANKU}} da žaliocu naknadi troškove postupka, uključujući troškove sastava ove žalbe.
 

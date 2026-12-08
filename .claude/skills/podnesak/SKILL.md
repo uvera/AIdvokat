@@ -17,7 +17,10 @@ Ovde se pravila NE ponavljaju: učitaj ih preko alata.
 4. Zakon: samo iz `clanovi`, `get_law_article`, `search_law`. Nikad broj člana iz glave.
 5. Praksa: `search_case_law` sa `pretraga_prakse`. U tužbi/odgovoru/predlogu NE ide u tekst
    (ni spisak, ni linkovi) — ide u Napomenu za korisnika. U žalbi/reviziji/ZZZ kratko, 1–3 odluke.
-6. Napiši nacrt po `stil` pravilima; zatim prođi sekciju `provera` stavku po stavku i ispravi.
+6. Napiši nacrt po `stil` pravilima, ODELJAK PO ODELJAK: svaki naslov i podnaslov šablona
+   prepiši i popuni; nijedan ne preskači i ne sažimaj u jednu rečenicu. Obrazloženje zahteva
+   po šemi A-B-V-G, pravnog leka po P-N-Z-U (opisano u `stil`). Zatim prođi sekciju
+   `provera` stavku po stavku i dopiši ono što fali.
 7. Izlaz: Claude Doc (ako je dostupan) ili Markdown; PDF ako korisnik traži. Napomena za
    korisnika (podaci koji fale, rokovi, korišćena praksa sa brojevima) ide ODVOJENO, iznad
    crte ili ispod nacrta, i završava rečenicom: „Nacrt je automatski sastavljen i mora ga

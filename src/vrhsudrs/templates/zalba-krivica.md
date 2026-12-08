@@ -56,21 +56,39 @@ Presuda se pobija zbog (ZKP čl. 437):
 
 ## O b r a z l o ž e nj e
 
+(Svaki osnov po šemi P-N-Z-U, najmanje tri pasusa: P — šta je sud utvrdio/zaključio i gde u presudi; N — zašto je to pogrešno, sa tačnom odredbom i dokazom iz spisa; Z — kako je pravilno; U — kako je to uticalo na presudu.)
+
 ### 1. Bitna povreda odredaba krivičnog postupka
 
-{{ZKP čl. 438 st. 1 tač. ... — npr. izreka presude je nerazumljiva, protivrečna sama sebi ili razlozima presude; presuda se zasniva na nezakonitom dokazu ...}}
+{{P: šta stoji u izreci/obrazloženju (strana, pasus).}}
+
+{{N: tačan stav i tačka ZKP čl. 438 (npr. st. 2 tač. 1 — presuda se zasniva na dokazu na kome se po ZKP ne može zasnivati, ZKP čl. 84; st. 1 tač. 11 — izreka je nerazumljiva; st. 2 tač. 2 — izreka je protivrečna sama sebi ili razlozima, ili presuda nema razloga o odlučnim činjenicama); u čemu se tačno povreda sastoji.}}
+
+{{Z i U: bez tog dokaza / uz jasne razloge sud ne bi mogao da zaključi da ...}}
 
 ### 2. Povreda krivičnog zakona
 
-{{npr. delo za koje se okrivljeni goni nije krivično delo; primenjen je zakon koji se ne može primeniti; tekst člana KZ iz get_law_article}}
+{{P: kako je sud pravno kvalifikovao delo.}}
+
+{{N: tekst člana KZ iz get_law_article; koje obeležje dela nije ostvareno utvrđenim činjenicama, ili zašto je trebalo primeniti blaži zakon / drugu kvalifikaciju (ZKP čl. 439 tač. ...).}}
+
+{{Z i U: pravilna kvalifikacija i posledica (oslobađanje, blaže delo).}}
 
 ### 3. Pogrešno i nepotpuno utvrđeno činjenično stanje
 
-{{Koje odlučne činjenice su pogrešno utvrđene, na osnovu kojih dokaza, zašto je ocena dokaza pogrešna}}
+{{P: koju odlučnu činjenicu je sud utvrdio i na osnovu kog dokaza.}}
+
+{{N: koji dokaz to opovrgava (zapisnik sa glavnog pretresa od ..., strana ...; nalaz veštaka; snimak), zašto je ocena dokaza protivna ZKP čl. 16 st. 2 i 3 (sud nije sa jednakom pažnjom utvrdio činjenice u korist okrivljenog), koji predloženi dokaz sud nije izveo i zašto je bio bitan; primena načela in dubio pro reo (ZKP čl. 16 st. 5).}}
+
+{{Z i U: pravilno utvrđenje i odluka do koje vodi.}}
 
 ### 4. Odluka o krivičnoj sankciji
 
-{{Olakšavajuće okolnosti koje sud nije cenio ili je precenio otežavajuće}}
+{{P: koje olakšavajuće i otežavajuće okolnosti je sud uzeo u obzir i koju kaznu izrekao.}}
+
+{{N: okolnosti iz KZ čl. 54 koje sud nije cenio ili je pogrešno cenio (porodične prilike, raniji život, držanje posle dela, protek vremena); zašto otežavajuće ne pretežu; mogućnost ublažavanja.}}
+
+{{Z i U: koja vrsta i visina sankcije bi bila pravilna i zašto se svrha kažnjavanja postiže i njome.}}
 
 Sa navedenih razloga predlaže se da drugostepeni sud žalbu **USVOJI**, pobijanu presudu **PREINAČI** tako što će okrivljenog {{osloboditi od optužbe / izreći blažu kaznu}}, odnosno da presudu **UKINE** i predmet vrati prvostepenom sudu na ponovno suđenje.
 

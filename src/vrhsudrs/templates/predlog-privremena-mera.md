@@ -55,13 +55,19 @@ radi obezbeđenja {{novčanog/nenovčanog}} potraživanja u iznosu od {{IZNOS}} 
 
 ## I. Verovatnoća postojanja potraživanja (ZIO čl. 449 st. 1)
 
-{{Osnov potraživanja: ugovor, šteta, presuda koja nije pravnosnažna ...}}
+(Oba uslova se obrazlažu po šemi A-B-V-G: pravilo → činjenice → dokaz → zaključak. Bez jednog uslova predlog se odbija.)
+
+{{A-B: osnov potraživanja (ugovor od ..., šteta od ..., presuda koja nije pravnosnažna ...) i koje činjenice ga čine verovatnim — iznos, dospelost, neplaćanje.}}
 *Dokaz:* {{ISPRAVE}}
+
+{{G: „Time je potraživanje predlagača učinjeno verovatnim u smislu ZIO čl. 449 st. 1.”}}
 
 ## II. Opasnost po potraživanje (ZIO čl. 449 st. 2/3)
 
-{{Konkretne činjenice: dužnik je oglasio prodaju nepokretnosti; prenosi sredstva na povezana lica; ...}} / {{Pretpostavljena opasnost iz ZIO čl. 450 tač. ...}}
+{{A-B: konkretne činjenice koje pokazuju opasnost — dužnik je oglasio prodaju nepokretnosti (oglas od ...); prenosi sredstva na povezana lica; nema druge imovine ... / pretpostavljena opasnost iz ZIO čl. 450 tač. ... i zašto je uslov ispunjen.}}
 *Dokaz:* {{DOKAZ}}
+
+{{G: zašto bi bez mere naplata bila osujećena ili znatno otežana, i zašto je predložena mera srazmerna (ne prelazi iznos potraživanja).}}
 
 ## III. Predložena mera
 

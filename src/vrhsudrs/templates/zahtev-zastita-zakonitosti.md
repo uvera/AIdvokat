@@ -53,7 +53,13 @@ Okrivljeni je protiv prvostepene presude koristio redovni pravni lek (žalbu), t
 
 ### 1. {{Naziv povrede — npr. Povreda iz čl. 438 st. 1 tač. ... ZKP}}
 
-{{Tačno šta je sud uradio; zašto to ispunjava uslove navedene odredbe; tekst odredbe iz get_law_article}}
+(Po šemi P-N-Z-U, najmanje tri pasusa. Samo nabrajanje članova = odbačaj.)
+
+{{P: šta su sudovi utvrdili ili odlučili i gde (presuda, strana, pasus).}}
+
+{{N: tekst odredbe iz get_law_article; zašto postupanje suda ispunjava uslove te povrede; šta stoji u spisima.}}
+
+{{Z i U: kako je sud morao da postupi i kakvu bi odluku tada doneo.}}
 
 ### 2. Značaj za pravilnu i ujednačenu primenu prava (ZKP čl. 486 st. 2)
 

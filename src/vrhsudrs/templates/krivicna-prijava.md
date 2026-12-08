@@ -72,6 +72,16 @@ Predlaže se da se preduzmu mere radi obezbeđenja tragova i dokaza: {{npr. prib
 Opisanim radnjama osumnjičeni je ostvario obeležja krivičnog dela {{NAZIV_DELA}} iz člana {{ČLAN}} KZ:
 > {{TEKST ČLANA iz get_law_article}}
 
+(Obavezno: za SVAKO obeležje dela poseban pasus — obeležje iz člana → koja činjenica iz opisa ga ispunjava → dokaz.)
+
+{{1. Radnja izvršenja: zakon traži „...”; osumnjičeni je ... ; dokaz: ...}}
+
+{{2. Posledica (ako je obeležje dela): ...; dokaz: ...}}
+
+{{3. Umišljaj: osumnjičeni je bio svestan ... i hteo ... , što proizlazi iz ... (način izvršenja, ranije pretnje, poruke).}}
+
+{{4. Kvalifikatorna okolnost (ako postoji — teža povreda, iznos štete, svojstvo lica): ...}}
+
 ## IV. Imovinskopravni zahtev
 
 {{Oštećeni ističe imovinskopravni zahtev u iznosu od ... dinara (ZKP čl. 252) / zadržava pravo da ga istakne kasnije.}}

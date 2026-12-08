@@ -80,9 +80,35 @@ obavezno = true
 
 (Svaku tvrdnju prati dokaz kojim se utvrđuje — ZPP čl. 192 st. 1.)
 
-## II. Pravni osnov
+## II. Obrazloženje tužbenog zahteva
 
-{{PRAVNI_OSNOV — članovi zakona tačno kako ih vraća get_law_article — kratko, bez spiska sudske prakse}}
+(Svaki podnaslov je obavezan. Piši po šemi A-B-V-G: pravilo iz zakona → činjenice ovog predmeta → dokaz → zaključak. Bez spiska sudske prakse.)
+
+### 1. Osnov zahteva
+
+{{A. Pravilo: član zakona iz get_law_article na kome se zahtev zasniva (npr. ZOO čl. 262 — ispunjenje obaveze; ZOO čl. 154 — šteta), suština u jednoj do dve rečenice.}}
+
+{{B. Činjenice: za SVAKI uslov tog člana posebno — koja činjenica iz tačke I ga ispunjava (npr. postoji ugovor od ..., tužilac je ispunio svoju obavezu ..., tuženi nije platio do ...).}}
+
+{{V. Dokaz: kojim dokazom iz tačke III se svaka od tih činjenica dokazuje.}}
+
+{{G. Zaključak: „Time su ispunjeni uslovi iz ... pa je tužbeni zahtev osnovan po osnovu.”}}
+
+### 2. Visina zahteva
+
+{{Za svaki iznos iz petituma: kako je izračunat (glavnica, fakture, delimične uplate, odbici), sa dokazom. Primer: „Tužilac potražuje 240.000,00 dinara, što je zbir neplaćenih faktura br. 12/2026 (120.000,00 din) i br. 15/2026 (120.000,00 din).”}}
+
+### 3. Kamata
+
+{{Od kog datuma teče zatezna kamata za svaki iznos i zašto: dan dospelosti (rok iz ugovora/fakture — ZOO čl. 324), za štetu dan nastanka (ZOO čl. 186); zatezna kamata po ZOO čl. 277.}}
+
+### 4. Pravni interes (samo za tužbu za utvrđenje — izostavi ako je tužba za činidbu)
+
+{{Zašto tužilac ima interes da sud utvrdi pravo ili pravni odnos pre dospelosti zahteva za činidbu (ZPP čl. 194 st. 2).}}
+
+### 5. Troškovi postupka
+
+Tužilac traži naknadu troškova postupka jer je tuženi svojim neispunjenjem dao povod za tužbu (ZPP čl. 153); troškove će opredeliti po vrsti i iznosu do kraja glavne rasprave (ZPP čl. 163).
 
 ## III. Predlog dokaza
 
