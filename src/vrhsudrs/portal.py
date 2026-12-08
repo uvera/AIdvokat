@@ -41,8 +41,8 @@ class CaptchaRequired(Exception):
     """The portal wants a (new) CAPTCHA: the session is unverified or expired."""
 
 
-def listing_url(section: str, page: int) -> str:
-    return f"{BASE}/{section}/index/perPage/{PAGE_SIZE}/page/{page}?pp={PAGE_SIZE}&sort=date_asc"
+def listing_url(section: str, page: int, size: int = PAGE_SIZE) -> str:
+    return f"{BASE}/{section}/index/perPage/{size}/page/{page}?pp={size}&sort=date_asc"
 
 
 def doc_url(section: str, nid: int) -> str:
@@ -117,19 +117,47 @@ def upsert(conn: sqlite3.Connection, it: dict, ts: str) -> bool:
     return new
 
 
+SMALL_PAGE = 25  # fallback: some 100-item pages fail with HTTP 500 (one broken entry)
+
+
+def _get_listing(client, section: str, page: int, size: int):
+    """Listing HTML, or None if the site keeps answering 5xx for this page."""
+    from .http import FetchError
+
+    try:
+        r = client.get(listing_url(section, page, size), attempts=2)
+    except FetchError as e:
+        log.warning("portal %s: page %d (size %d) failed: %s", section, page, size, e)
+        return None
+    r.raise_for_status()
+    if is_captcha_page(r.text):
+        raise CaptchaRequired(f"{section} page {page}")
+    return r.text
+
+
 def iter_pages(client, section: str, start: int) -> Iterator[tuple[int, int | None, list[dict]]]:
     page, last = start, None
     while last is None or page <= last:
-        r = client.get(listing_url(section, page))
-        r.raise_for_status()
-        if is_captcha_page(r.text):
-            raise CaptchaRequired(f"{section} page {page}")
-        total = parse_total(r.text)
+        html = _get_listing(client, section, page, PAGE_SIZE)
+        if html is None:
+            # Same entries as SMALL_PAGE-sized pages; skip only the small page that still fails.
+            k = PAGE_SIZE // SMALL_PAGE
+            items, total = [], None
+            for sub in range((page - 1) * k + 1, page * k + 1):
+                h = _get_listing(client, section, sub, SMALL_PAGE)
+                if h is None:
+                    log.error("portal %s: skipped entries of page %d (size %d)",
+                              section, sub, SMALL_PAGE)
+                    continue
+                total = total or parse_total(h)
+                items += parse_listing(h, section)
+        else:
+            total = parse_total(html)
+            items = parse_listing(html, section)
         if total is not None:
             last = max(1, -(-total // PAGE_SIZE))
-        items = parse_listing(r.text, section)
         yield page, total, items
-        if not items:
+        if not items and html is not None:
             return
         page += 1
 
@@ -216,6 +244,9 @@ def section_of(url: str) -> str:
     return url[len(BASE) + 1:].split("/", 1)[0]
 
 
+NEEDS_OCR = "scan: needs OCR"
+
+
 def doc_year(title: str | None) -> str | None:
     """Year of an undated item (bulletins: 'Број билтена: 2-3/2018', '... број 2019-1')."""
     years = re.findall(r"(?<!\d)((?:19|20)\d\d)(?!\d)", title or "")
@@ -258,14 +289,20 @@ def fetch_pending(client, conn: sqlite3.Connection, *, sections: list[str] | Non
     if horizon:
         log.info("portal: horizon %s", horizon)
     log.info("portal: %d to fetch", len(rows))
-    fetched = errors = 0
+    fetched = errors = scans = 0
     for i, row in enumerate(rows, 1):
         try:
             r = client.get(file_url(section_of(row["url"]), row["nid"]))
             r.raise_for_status()
             text = file_to_text(r.content, r.headers.get("content-type", ""))
             if not text:
-                raise ValueError("empty text")
+                # Scanned PDF (images only): no point retrying until an OCR pass exists.
+                scans += 1
+                log.info("portal %s: %s", row["url"], NEEDS_OCR)
+                conn.execute("""UPDATE documents SET status='error', attempts=?, last_error=?
+                                WHERE id=?""", (MAX_ATTEMPTS, NEEDS_OCR, row["id"]))
+                conn.commit()
+                continue
             conn.execute(
                 """UPDATE documents SET text=?, content_hash=?, status='ok', last_error=NULL,
                    fetched_at=?, updated_at=? WHERE id=?""",
@@ -279,5 +316,5 @@ def fetch_pending(client, conn: sqlite3.Connection, *, sections: list[str] | Non
                 (str(e)[:500], row["id"]))
         conn.commit()
         if i % 100 == 0:
-            log.info("portal: %d/%d fetched (errors %d)", i, len(rows), errors)
-    return {"fetched": fetched, "errors": errors}
+            log.info("portal: %d/%d (errors %d, scans %d)", i, len(rows), errors, scans)
+    return {"fetched": fetched, "errors": errors, "scans_need_ocr": scans}

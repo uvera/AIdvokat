@@ -43,9 +43,11 @@ class Client:
         if target > now:
             time.sleep(target - now)
 
-    def request(self, method: str, url: str, **kw) -> httpx.Response:
+    def request(self, method: str, url: str, *, attempts: int | None = None,
+                **kw) -> httpx.Response:
         err: Exception | None = None
-        for attempt in range(self.max_attempts):
+        attempts = attempts or self.max_attempts
+        for attempt in range(attempts):
             self._wait()
             try:
                 r = self._c.request(method, url, **kw)
@@ -66,7 +68,7 @@ class Client:
                 time.sleep(wait)
                 continue
             return r
-        raise FetchError(f"{method} {url} failed after {self.max_attempts} attempts: {err}")
+        raise FetchError(f"{method} {url} failed after {attempts} attempts: {err}")
 
     def get(self, url: str, **kw) -> httpx.Response:
         return self.request("GET", url, **kw)
