@@ -319,6 +319,12 @@ def fetch_pending(client, conn: sqlite3.Connection, *, sections: list[str] | Non
     for i, row in enumerate(rows, 1):
         try:
             r = client.get(file_url(section_of(row["url"]), row["nid"]))
+            if r.status_code == 404:
+                # No file on the portal (e.g. ECtHR entries are only a link): nothing to retry.
+                conn.execute("""UPDATE documents SET status='removed', last_error='no file on portal'
+                                WHERE id=?""", (row["id"],))
+                conn.commit()
+                continue
             r.raise_for_status()
             text = file_to_text(r.content, r.headers.get("content-type", ""))
             if not text:
