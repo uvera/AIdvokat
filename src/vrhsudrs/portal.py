@@ -216,34 +216,47 @@ def section_of(url: str) -> str:
     return url[len(BASE) + 1:].split("/", 1)[0]
 
 
+def doc_year(title: str | None) -> str | None:
+    """Year of an undated item (bulletins: 'Број билтена: 2-3/2018', '... број 2019-1')."""
+    years = re.findall(r"(?<!\d)((?:19|20)\d\d)(?!\d)", title or "")
+    return years[-1] if years else None
+
+
 def fetch_pending(client, conn: sqlite3.Connection, *, sections: list[str] | None = None,
                   skip_supreme: bool = True, limit: int | None = None) -> dict:
     """Download files of listed portal documents (status pending / retryable error).
 
-    skip_supreme: Supreme Court decisions are already fetched from vrh.sud.rs; mark them
-    'removed' with a note instead of downloading them again.
+    skip_supreme: everything from the Supreme Court (decisions, bulletins, sentences, legal
+    positions) already comes from vrh.sud.rs; mark it 'removed' instead of downloading it.
+    `state.horizon:portal` (set by `portal-fetch --since`): older items stay 'pending' and are
+    never downloaded; undated ones (bulletins) go by the year in the title.
     """
     from .sync import MAX_ATTEMPTS, sha
 
     if skip_supreme:
         n = conn.execute(
             """UPDATE documents SET status='removed', last_error='duplicate: vrh.sud.rs'
-               WHERE court=? AND kind='decision' AND status='pending'
-               AND (section_path LIKE 'Врховни суд /%' OR section_path LIKE 'Врховни касациони суд /%'
-                    OR section_path LIKE 'Врховни суд Србије /%')""", (COURT,)).rowcount
+               WHERE court=? AND status IN ('pending','error') AND section_path LIKE 'Врховни%'""",
+            (COURT,)).rowcount
         conn.commit()
         if n:
-            log.info("portal: %d Supreme Court decisions skipped (already from vrh.sud.rs)", n)
+            log.info("portal: %d Supreme Court items skipped (already from vrh.sud.rs)", n)
+    horizon = get_state(conn, f"horizon:{COURT}")
+    conn.create_function("doc_year", 1, doc_year, deterministic=True)
     secs = sections or list(SECTIONS)
-    marks = ",".join("?" * len(secs))
-    sql = f"""SELECT id, url, nid FROM documents WHERE court=?
+    params = {"c": COURT, "h": horizon, **{f"s{i}": x for i, x in enumerate(secs)}}
+    in_secs = ",".join(f":s{i}" for i in range(len(secs)))
+    sql = f"""SELECT id, url, nid FROM documents WHERE court=:c
               AND (status='pending' OR (status='error' AND attempts<{MAX_ATTEMPTS}))
               AND substr(url, {len(BASE) + 2}, instr(substr(url, {len(BASE) + 2}), '/') - 1)
-                  IN ({marks})
+                  IN ({in_secs})
+              AND (:h IS NULL OR coalesce(decision_date, doc_year(title) || '-12-31') >= :h)
               ORDER BY decision_date DESC, id"""
     if limit:
         sql += f" LIMIT {int(limit)}"
-    rows = conn.execute(sql, (COURT, *secs)).fetchall()
+    rows = conn.execute(sql, params).fetchall()
+    if horizon:
+        log.info("portal: horizon %s", horizon)
     log.info("portal: %d to fetch", len(rows))
     fetched = errors = 0
     for i, row in enumerate(rows, 1):

@@ -281,3 +281,12 @@ def test_portal_captcha_and_odt():
                    '</text:p><text:p>У ИМЕ<text:s text:c="2"/>НАРОДА</text:p></office:body>'
                    '</office:document-content>')
     assert portal.file_to_text(buf.getvalue()) == "Гж 1/2024\nУ ИМЕ НАРОДА"
+
+
+def test_portal_doc_year():
+    from vrhsudrs.portal import doc_year
+
+    assert doc_year("Број билтена: 2-3/2018") == "2018"
+    assert doc_year("Билтен Врховног касационог суда број 2019-1") == "2019"
+    assert doc_year("Bilten sudske prakse privrednih sudova 1/2017") == "2017"
+    assert doc_year(None) is None

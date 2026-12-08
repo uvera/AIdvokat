@@ -321,15 +321,28 @@ def portal_links_cmd(
 def portal_fetch_cmd(
         section: Optional[list[str]] = typer.Option(None, "--section", "-s"),
         limit: Optional[int] = typer.Option(None, help="max files to fetch this run"),
-        skip_supreme: bool = typer.Option(True, help="skip Supreme Court decisions "
+        skip_supreme: bool = typer.Option(True, help="skip everything from the Supreme Court "
                                           "(already from vrh.sud.rs)"),
+        since: Optional[str] = typer.Option(None, help="ISO date; fetch nothing older (saved: "
+                                            "later runs respect it). 'all' clears it."),
         index: bool = typer.Option(True, help="chunk + embed afterwards"),
         embed: bool = typer.Option(True)) -> None:
     """Download full texts of listed sudskapraksa.sud.rs documents (public, no cookie)."""
     from . import portal
     from .http import Client
 
+    from datetime import date
+
     conn = db.connect()
+    if since == "all":
+        conn.execute("DELETE FROM state WHERE key='horizon:portal'")
+        conn.commit()
+    elif since:
+        date.fromisoformat(since)
+        db.set_state(conn, "horizon:portal", since)
+        conn.commit()
+    if h := db.get_state(conn, "horizon:portal"):
+        typer.echo(f"horizon: portal from {h}")
     client = Client()
     started = now()
     try:

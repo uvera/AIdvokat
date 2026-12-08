@@ -82,8 +82,10 @@ vrhsudrs portal-fetch                         # .odt/.pdf/.doc → tekst, pa chu
 
 - `portal-links` čuva stranu po sekciji (`state.portal:page:<sekcija>`, sort od najstarijeg).
   Kad sajt ponovo traži CAPTCHA, staje sa kodom 2: reši je ponovo i pokreni sa novim cookie-jem.
-- `portal-fetch` preskače odluke Vrhovnog suda (`--no-skip-supreme` da ih ipak skine), jer
-  već dolaze sa vrh.sud.rs; ostaju `status='removed'` sa napomenom.
+- `portal-fetch` preskače sve od Vrhovnog suda (odluke, biltene, sentence, shvatanja;
+  `--no-skip-supreme` da ih ipak skine), jer već dolaze sa vrh.sud.rs; ostaju `status='removed'`.
+- `portal-fetch --since 2018-01-01` (sačuvano u `state.horizon:portal`): starije se ne skida;
+  bilteni bez datuma idu po godini iz naslova.
 - Stari `.doc` fajlovi idu preko LibreOffice-a (`soffice --headless`).
 - U bazi: `court='portal'`, sud / materija / upisnik u `section_path`.
 
