@@ -253,6 +253,39 @@ def doc_year(title: str | None) -> str | None:
     return years[-1] if years else None
 
 
+def drop_duplicates(conn: sqlite3.Connection, skip_supreme: bool = True) -> None:
+    """Mark portal items we already have elsewhere as 'removed' (text dropped).
+
+    - Supreme Court items: already from vrh.sud.rs.
+    - Sentences whose nid is also a decision in sudska-praksa: same document, same file.
+    """
+    if skip_supreme:
+        n = conn.execute(
+            """UPDATE documents SET status='removed', last_error='duplicate: vrh.sud.rs'
+               WHERE court=? AND status IN ('pending','error') AND section_path LIKE 'Врховни%'""",
+            (COURT,)).rowcount
+        if n:
+            log.info("portal: %d Supreme Court items skipped (already from vrh.sud.rs)", n)
+    n = conn.execute(
+        """UPDATE documents SET status='removed', text=NULL, content_hash=NULL,
+                  last_error='duplicate: sudska-praksa'
+           WHERE court=:c AND kind='sentence' AND status!='removed'
+           AND nid IN (SELECT nid FROM documents WHERE court=:c AND kind='decision')""",
+        {"c": COURT}).rowcount
+    if n:
+        from .chunk import delete_chunks
+        from .db import vec_table_exists
+
+        vec = vec_table_exists(conn)
+        for (doc_id,) in conn.execute(
+                """SELECT DISTINCT document_id FROM chunks WHERE document_id IN (SELECT id FROM
+                   documents WHERE court=? AND last_error='duplicate: sudska-praksa')""",
+                (COURT,)).fetchall():
+            delete_chunks(conn, doc_id, vec)
+        log.info("portal: %d sentences are the same documents as decisions; skipped", n)
+    conn.commit()
+
+
 def fetch_pending(client, conn: sqlite3.Connection, *, sections: list[str] | None = None,
                   skip_supreme: bool = True, limit: int | None = None) -> dict:
     """Download files of listed portal documents (status pending / retryable error).
@@ -264,14 +297,7 @@ def fetch_pending(client, conn: sqlite3.Connection, *, sections: list[str] | Non
     """
     from .sync import MAX_ATTEMPTS, sha
 
-    if skip_supreme:
-        n = conn.execute(
-            """UPDATE documents SET status='removed', last_error='duplicate: vrh.sud.rs'
-               WHERE court=? AND status IN ('pending','error') AND section_path LIKE 'Врховни%'""",
-            (COURT,)).rowcount
-        conn.commit()
-        if n:
-            log.info("portal: %d Supreme Court items skipped (already from vrh.sud.rs)", n)
+    drop_duplicates(conn, skip_supreme)
     horizon = get_state(conn, f"horizon:{COURT}")
     conn.create_function("doc_year", 1, doc_year, deterministic=True)
     secs = sections or list(SECTIONS)
@@ -318,3 +344,85 @@ def fetch_pending(client, conn: sqlite3.Connection, *, sections: list[str] | Non
         if i % 100 == 0:
             log.info("portal: %d/%d (errors %d, scans %d)", i, len(rows), errors, scans)
     return {"fetched": fetched, "errors": errors, "scans_need_ocr": scans}
+
+
+# ---- OCR for scanned PDFs ----
+
+OCR_LANGS = "srp+srp_latn"
+OCR_DPI = 300
+
+
+def ocr_pdf(data: bytes) -> str:
+    """Text of an image-only PDF: each page rendered to PNG and read by tesseract."""
+    import os
+    import subprocess
+
+    import pymupdf
+
+    from .normalize import clean_text
+
+    env = {**os.environ, "OMP_THREAD_LIMIT": "1"}  # parallelism comes from worker processes
+    pages = []
+    with pymupdf.open(stream=data, filetype="pdf") as doc:
+        for page in doc:
+            png = page.get_pixmap(dpi=OCR_DPI, colorspace=pymupdf.csGRAY).tobytes("png")
+            r = subprocess.run(["tesseract", "stdin", "stdout", "-l", OCR_LANGS],
+                               input=png, capture_output=True, check=True, env=env, timeout=300)
+            pages.append(r.stdout.decode("utf-8", errors="replace"))
+    return clean_text("\n\n".join(pages))
+
+
+def ocr_pending(client, conn: sqlite3.Connection, *, workers: int = 4,
+                limit: int | None = None) -> dict:
+    """Download scanned PDFs marked NEEDS_OCR (polite rate) and OCR them in a process pool."""
+    from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
+
+    from .sync import sha
+
+    drop_duplicates(conn)
+    sql = "SELECT id, url, nid FROM documents WHERE court=? AND status='error' AND last_error=?"
+    sql += " ORDER BY decision_date DESC, id"
+    if limit:
+        sql += f" LIMIT {int(limit)}"
+    rows = conn.execute(sql, (COURT, NEEDS_OCR)).fetchall()
+    log.info("portal: %d scans to OCR with %d workers", len(rows), workers)
+    done = failed = 0
+
+    def collect(futs: dict, block_until: int) -> None:
+        nonlocal done, failed
+        while len(futs) > block_until:
+            finished, _ = wait(futs, return_when=FIRST_COMPLETED)
+            for f in finished:
+                doc_id, url = futs.pop(f)
+                try:
+                    text = f.result()
+                    if not text:
+                        raise ValueError("OCR produced no text")
+                    conn.execute(
+                        """UPDATE documents SET text=?, content_hash=?, status='ok',
+                           last_error=NULL, fetched_at=?, updated_at=? WHERE id=?""",
+                        (text, sha(text), now(), now(), doc_id))
+                    done += 1
+                except Exception as e:  # noqa: BLE001
+                    failed += 1
+                    log.warning("portal OCR %s: %s", url, e)
+                    conn.execute("UPDATE documents SET last_error=? WHERE id=?",
+                                 (f"OCR failed: {e}"[:500], doc_id))
+                conn.commit()
+                if (done + failed) % 50 == 0:
+                    log.info("portal OCR: %d/%d done (failed %d)", done + failed, len(rows), failed)
+
+    with ProcessPoolExecutor(max_workers=workers) as pool:
+        futs: dict = {}
+        for row in rows:
+            try:
+                r = client.get(file_url(section_of(row["url"]), row["nid"]))
+                r.raise_for_status()
+            except Exception as e:  # noqa: BLE001
+                failed += 1
+                log.warning("portal OCR download %s: %s", row["url"], e)
+                continue
+            futs[pool.submit(ocr_pdf, r.content)] = (row["id"], row["url"])
+            collect(futs, block_until=workers * 2)  # bounded queue: keeps memory flat
+        collect(futs, block_until=0)
+    return {"ocr_ok": done, "ocr_failed": failed}

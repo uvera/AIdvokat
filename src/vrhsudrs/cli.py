@@ -360,6 +360,27 @@ def portal_fetch_cmd(
         _index(conn, embed)
 
 
+@app.command("portal-ocr")
+def portal_ocr_cmd(
+        workers: int = typer.Option(4, help="parallel tesseract processes"),
+        limit: Optional[int] = typer.Option(None, help="max scans this run"),
+        index: bool = typer.Option(True, help="chunk + embed afterwards"),
+        embed: bool = typer.Option(True)) -> None:
+    """OCR scanned PDFs from sudskapraksa.sud.rs (needs tesseract with srp, srp_latn)."""
+    from . import portal
+    from .http import Client
+
+    conn = db.connect()
+    client = Client()
+    try:
+        res = portal.ocr_pending(client, conn, workers=workers, limit=limit)
+    finally:
+        client.close()
+    typer.echo(json.dumps(res))
+    if index:
+        _index(conn, embed)
+
+
 @app.command("sync-laws")
 def sync_laws_cmd(law: Optional[list[str]] = typer.Option(
         None, "--law", help="law code (ZPP, ZOO, ZKP...); repeatable; default all")) -> None:

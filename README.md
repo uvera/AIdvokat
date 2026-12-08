@@ -87,6 +87,11 @@ vrhsudrs portal-fetch                         # .odt/.pdf/.doc → tekst, pa chu
 - `portal-fetch --since 2018-01-01` (sačuvano u `state.horizon:portal`): starije se ne skida;
   bilteni bez datuma idu po godini iz naslova.
 - Stari `.doc` fajlovi idu preko LibreOffice-a (`soffice --headless`).
+- Skenirani PDF-ovi (oko 15%) dobijaju `scan: needs OCR`; `vrhsudrs portal-ocr --workers 4`
+  ih OCR-uje tesseract-om (`srp+srp_latn`, paket `tesseract-data-srp`, ~4 s/strana po procesu).
+- Sentence sa istim `nid` kao odluka u sudskoj praksi su isti dokument: preskaču se.
+- Na 5xx klijent duplira pauzu između zahteva (do 10 s), pa je postepeno vraća. Strana liste
+  od 100 koja uporno vraća 500 uzima se kao 4×25; mala strana koja i dalje pada se preskače.
 - U bazi: `court='portal'`, sud / materija / upisnik u `section_path`.
 
 ### Zakoni i šabloni podnesaka

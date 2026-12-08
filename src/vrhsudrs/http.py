@@ -13,6 +13,7 @@ from . import config
 log = logging.getLogger(__name__)
 
 RETRY_STATUS = {429, 500, 502, 503, 504}
+MAX_DELAY = 10.0  # adaptive slow-down ceiling (seconds between requests)
 
 
 class FetchError(Exception):
@@ -23,6 +24,8 @@ class Client:
     def __init__(self, delay: float = config.DELAY, max_attempts: int = 6,
                  cookies: dict[str, str] | None = None):
         self.delay = delay
+        self.base_delay = delay
+        self.max_delay = max(delay, MAX_DELAY)
         self.max_attempts = max_attempts
         self._last = 0.0
         self.requests = 0
@@ -43,6 +46,18 @@ class Client:
         if target > now:
             time.sleep(target - now)
 
+    def _slow_down(self) -> None:
+        """Server errors: double the gap between requests (up to max_delay)."""
+        new = min(self.max_delay, self.delay * 2)
+        if new > self.delay:
+            log.info("slowing down: %.1fs -> %.1fs between requests", self.delay, new)
+            self.delay = new
+
+    def _recover(self) -> None:
+        """Each success brings the gap 10% back toward the base delay."""
+        if self.delay > self.base_delay:
+            self.delay = max(self.base_delay, self.delay * 0.9)
+
     def request(self, method: str, url: str, *, attempts: int | None = None,
                 **kw) -> httpx.Response:
         err: Exception | None = None
@@ -61,12 +76,14 @@ class Client:
                 self._last = time.monotonic()
                 self.requests += 1
             if r.status_code in RETRY_STATUS:
+                self._slow_down()
                 ra = r.headers.get("Retry-After", "")
                 wait = int(ra) if ra.isdigit() else min(600, 15 * 2**attempt)
                 log.warning("%s %s -> %s; retry in %ss", method, url, r.status_code, wait)
                 err = FetchError(f"HTTP {r.status_code}")
                 time.sleep(wait)
                 continue
+            self._recover()
             return r
         raise FetchError(f"{method} {url} failed after {attempts} attempts: {err}")
 

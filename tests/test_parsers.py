@@ -290,3 +290,22 @@ def test_portal_doc_year():
     assert doc_year("Билтен Врховног касационог суда број 2019-1") == "2019"
     assert doc_year("Bilten sudske prakse privrednih sudova 1/2017") == "2017"
     assert doc_year(None) is None
+
+
+def test_portal_drop_duplicates(tmp_path):
+    from vrhsudrs import db, portal
+
+    conn = db.connect(tmp_path / "t.db", vec=False)
+    for url, kind, nid, path in [
+            ("https://sudskapraksa.sud.rs/sudska-praksa/1", "decision", 1, "Апелациони суд у Нишу"),
+            ("https://sudskapraksa.sud.rs/sentence/1", "sentence", 1, "Апелациони суд у Нишу"),
+            ("https://sudskapraksa.sud.rs/sentence/2", "sentence", 2, "Апелациони суд у Нишу"),
+            ("https://sudskapraksa.sud.rs/sudska-praksa/3", "decision", 3, "Врховни суд / x")]:
+        conn.execute("INSERT INTO documents(url, kind, nid, court, section_path) VALUES(?,?,?,?,?)",
+                     (url, kind, nid, "portal", path))
+    portal.drop_duplicates(conn)
+    st = dict(conn.execute("SELECT url, status FROM documents").fetchall())
+    assert st["https://sudskapraksa.sud.rs/sentence/1"] == "removed"
+    assert st["https://sudskapraksa.sud.rs/sentence/2"] == "pending"
+    assert st["https://sudskapraksa.sud.rs/sudska-praksa/1"] == "pending"
+    assert st["https://sudskapraksa.sud.rs/sudska-praksa/3"] == "removed"
