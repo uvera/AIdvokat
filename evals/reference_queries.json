@@ -29,5 +29,23 @@
     "query": "naknada nematerijalne štete za pretrpljeni strah",
     "prefetch": "нематеријална штета страх",
     "relevant_all": ["nematerijaln", "strah"]
+  },
+  {
+    "id": "saht-kratka-rec",
+    "query": "šaht",
+    "relevant_all": ["saht"],
+    "note": "Regresija: stemovanje je 'saht' skraćivalo na 'sah*', pa su izlazile sahrane i šahisti. Kratke reči se ne smeju skraćivati."
+  },
+  {
+    "id": "saht-upad-naknada",
+    "query": "upad u šaht naknada štete",
+    "relevant_all": ["saht", "stet"],
+    "note": "Realan upit korisnika: odgovornost za nezaštićen šaht po čl. 184 ZOO."
+  },
+  {
+    "id": "revizioni-saht-fraza",
+    "query": "\"revizioni šaht\"",
+    "relevant_all": ["revizion", "saht"],
+    "note": "Regresija: citirana fraza mora ići u FTS5 kao fraza, ne kao OR pojedinačnih prefiksa."
   }
 ]

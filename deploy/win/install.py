@@ -37,7 +37,19 @@ def register() -> Path:
     servers[APP] = {
         "command": str(HOME / "python" / "python.exe"),
         "args": ["-m", "vrhsudrs.cli", "serve-mcp"],
-        "env": {"VRHSUDRS_DATA": str(HOME / "data"), "PYTHONUTF8": "1"},
+        "env": {
+            "VRHSUDRS_DATA": str(HOME / "data"),
+            "PYTHONUTF8": "1",
+            # Never reach out to huggingface.co: the encoder is the local ONNX
+            # export, and a network probe on the first search used to be able to
+            # hang it.
+            "HF_HUB_OFFLINE": "1",
+            "TRANSFORMERS_OFFLINE": "1",
+            # A query is a dozen tokens; one thread per core costs more in
+            # spin-up than the matmuls save.
+            "VRHSUDRS_ONNX_THREADS": "2",
+            "OMP_NUM_THREADS": "2",
+        },
     }
     cfg_path.write_text(json.dumps(cfg, indent=2, ensure_ascii=False), encoding="utf-8")
     return cfg_path
@@ -59,12 +71,16 @@ def main() -> int:
         return 1
 
     size_gb = db.stat().st_size / 1e9
+    model = HOME / "data" / "model" / "model.onnx"
+    vectors = HOME / "data" / "vectors.i8"
+    semantic = "da" if model.exists() and vectors.exists() else "ne (radi samo BM25)"
     print("=" * 62)
     print("vrhsudrs je povezan sa Claude Desktop-om.")
     print()
-    print(f"  folder:  {HOME}")
-    print(f"  baza:    {size_gb:.1f} GB")
-    print(f"  config:  {cfg_path}")
+    print(f"  folder:     {HOME}")
+    print(f"  baza:       {size_gb:.1f} GB")
+    print(f"  semanticka: {semantic}")
+    print(f"  config:     {cfg_path}")
     print()
     print("DALJE:")
     print("  1. Zatvori Claude Desktop skroz (desni klik na ikonicu -> Quit).")

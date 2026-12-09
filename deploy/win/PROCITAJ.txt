@@ -25,9 +25,11 @@ Radi i na free Claude tieru.
 KOMANDNA LINIJA (opciono)
 -------------------------
    vrhsudrs.cmd search "nesavesni drzalac odrzaj" -k 5
+   vrhsudrs.cmd search "\"revizioni saht\"" -k 5
    vrhsudrs.cmd stats
-   vrhsudrs.cmd sync          (povlaci nove odluke sa sajta)
-   vrhsudrs.cmd sync-laws     (osvezava tekstove zakona)
+
+Baza u ovom paketu je snimak i ne osvezava se na tvom racunaru
+(`sync` ovde ne radi). Za novije odluke preuzmi noviju verziju paketa.
 
 
 AKO PREMESTIS FOLDER
@@ -40,10 +42,22 @@ UKLANJANJE
 Dupli klik na  obrisi.cmd , pa obrisi ovaj folder.
 
 
+AKO JE PRETRAGA SPORA
+---------------------
+Dodaj ovaj folder u izuzetke Windows Defender-a:
+   Windows Security -> Virus & threat protection -> Manage settings ->
+   Exclusions -> Add an exclusion -> Folder -> izaberi ovaj folder
+Defender skenira bazu pri svakom citanju, sto moze da udvostruci vreme upita.
+
+
 NAPOMENE
 --------
-- Baza je ukljucena (~1.2 GB), nista se ne skida pri instalaciji.
+- Baza je ukljucena, nista se ne skida pri instalaciji.
 - Pretraga radi na latinici i cirilici, sa i bez dijakritika.
-- Semanticka (vektorska) pretraga nije u ovom paketu; radi kljucna rec
-  pretraga (BM25), koja je na referentnim upitima i bila jaca.
+- Radi i pretraga po kljucnim recima (BM25) i semanticka (vektorska);
+  Claude ih kombinuje. Model za semanticku pretragu je u folderu
+  data\model i radi lokalno - nista ne ide na internet.
+- Ako trazis tacnu formulaciju, stavi je pod navodnike, npr:
+     "revizioni saht"
+  Tada se vracaju samo odluke u kojima ta fraza bukvalno stoji.
 - Svaki rezultat nosi URL na vrh.sud.rs kao izvor.

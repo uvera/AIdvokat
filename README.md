@@ -7,15 +7,50 @@ da Claude Code, Cursor, ChatGPT ili bilo koji MCP klijent koristi praksu kao RAG
 - **Odluke** Vrhovnog suda (`sc`), Vrhovnog kasacionog suda (`vks`), Vrhovnog suda Srbije (`vs`)
 - **Bilteni**, **pravna shvatanja/stavovi**, **izabrane sentence**, **ujednačavanje prakse**, referati (PDF → tekst)
 
-Sve živi u jednoj SQLite bazi: `data/vrhsudrs.db` (FTS5 + sqlite-vec).
+Sve živi u jednoj SQLite bazi: `data/vrhsudrs.db` (FTS5 + sqlite-vec), plus dva
+sidecar-a koje pretraga koristi: `data/vectors.i8` (int8 matrica vektora) i
+`data/model/` (ONNX enkoder upita).
 
 ## Instalacija
 
+Za pretragu (MCP server) ne treba torch:
+
 ```bash
 python3 -m venv .venv
-.venv/bin/pip install torch --index-url https://download.pytorch.org/whl/cpu   # samo za embeddings, CPU build
-.venv/bin/pip install -e '.[embed,dev]'      # bez embeddings-a: pip install -e .
+.venv/bin/pip install -e '.[dev]'
 ```
+
+Za punjenje baze i embedovanje treba (torch, ~1 GB):
+
+```bash
+.venv/bin/pip install torch --index-url https://download.pytorch.org/whl/cpu
+.venv/bin/pip install -e '.[embed,build,dev]'
+```
+
+### Posle indeksiranja: izgradi ono što pretraga koristi
+
+```bash
+vrhsudrs build-onnx      # data/model/  — int8 ONNX enkoder, izvezen iz istih težina
+vrhsudrs build-vectors   # data/vectors.i8 — int8 kopija chunks_vec
+```
+
+`build-onnx` sam proveri `cosine(torch, onnx)` i padne ako je < 0.99, da query
+enkoder nikad ne odluta od težina kojima je indeks napravljen.
+
+### Zašto ne sqlite-vec za upite
+
+`vec0` nema ANN indeks, pa je svaki semantički upit bio linearni skan 722 MB
+unutar SQLite-a. Izmereno na 492.503 chunk-a (384 dim):
+
+| | recall@300 | upit | na disku |
+|---|---|---|---|
+| sqlite-vec float32 | 1.000 | 622 ms | 722 MB |
+| numpy int8 (`vectors.i8`) | 0.944 | 126 ms | 189 MB |
+| binarna kvantizacija | 0.018–0.220 | 113 ms | 24 MB |
+
+Binarna je testirana i odbačena: 384 dimenzije su premalo i e5 vektori nisu
+centrirani (‖mean‖ = 0.94), pa recall pada i uz float rescore.
+`chunks_vec` ostaje u radnoj bazi (indeksiranje piše tamo) ali se ne pakuje.
 
 ## Korišćenje
 
@@ -25,7 +60,9 @@ vrhsudrs sync                        # periodično: samo novo od referentnog dat
 vrhsudrs sync --full-listing --sections   # povremeno: kasno objavljene odluke, uklanjanja, bilteni/sentence
 vrhsudrs prefetch "несавестан држалац одржај"   # odmah povuci jednu temu (ćirilica!)
 vrhsudrs search "nesavesni držalac održaj" -k 5
-vrhsudrs eval                        # referentni upiti, evals/reference_queries.json
+vrhsudrs search '"revizioni šaht"'   # navodnici = FTS5 fraza, bukvalno ta formulacija
+vrhsudrs eval                        # p@k, recall@k i p50/p95 latencija po modu
+vrhsudrs bench                       # hladan start (nov proces) + ustaljena latencija
 vrhsudrs stats
 vrhsudrs export --format md          # Markdown + YAML frontmatter → data/md/
 vrhsudrs export --format jsonl       # chunkovi sa metapodacima → data/chunks.jsonl
@@ -136,13 +173,23 @@ cloudflared tunnel --url http://127.0.0.1:8765
 
 **Claude Desktop (Windows, bez Pythona)** — jedan `.exe` sa ugrađenim Pythonom i bazom:
 ```bash
+vrhsudrs build-onnx && vrhsudrs build-vectors && vrhsudrs build-dist
 ./deploy/build_windows.sh        # → dist/vrhsudrs-setup.exe
 ```
 Korisnik pokrene `.exe` (raspakuje `vrhsudrs\` folder), pa dupli klik na `INSTALIRAJ.cmd`,
 pa restart Claude Desktop-a. Radi i na free tieru. Detalji: `deploy/win/PROCITAJ.txt`.
 
-Paket je bez `sentence-transformers`/`torch` (~2 GB), pa semantički deo pretrage otpada —
-ostaje BM25, koji je na `evals/` upitima i bio jači.
+Paket sadrži i semantičku pretragu: `onnxruntime` + int8 ONNX enkoder (118 MB) i
+`data/vectors.i8` (189 MB), umesto `torch`/`sentence-transformers` (~1 GB), koji
+su ranije bili ispušteni pa je na Windowsu radio samo BM25. Novi wheel-ovi
+(numpy, onnxruntime, tokenizers i njihove zavisnosti) su ~38 MB.
+
+Baza se pakuje kao `build-dist` kopija: contentless FTS, bez `chunks_vec`, tekst
+pod zlib-om. To je pre svega dobitak **na disku korisnika** (4.33 → ~1.1 GiB), pa
+i manje I/O po upitu i manje toga što Defender skenira. Sam `.exe` ne pada
+proporcionalno, jer je 7z LZMA2 taj tekst i ranije kompresovao — zlib unutar baze
+mu čak malo odmaže. Ako ti je prioritet veličina `.exe`-a a ne brzina na disku:
+`vrhsudrs build-dist --no-compress`.
 
 **Bez MCP-a** — `vrhsudrs export --format md` i ubaci folder kao dokumentaciju/knowledge.
 
@@ -154,6 +201,9 @@ ostaje BM25, koji je na `evals/` upitima i bio jači.
 | `VRHSUDRS_LOOKBACK_DAYS` | `90` | koliko unazad od referentnog datuma `sync` gleda |
 | `VRHSUDRS_EMBED_MODEL` | `intfloat/multilingual-e5-small` | `BAAI/bge-m3` = bolje, ~6× sporije na CPU-u |
 | `VRHSUDRS_CHUNK_CHARS` | `1500` | ≈450 tokena, ispod limita od 512 za e5 |
+| `VRHSUDRS_MODEL_DIR` | `./data/model` | ONNX enkoder upita |
+| `VRHSUDRS_ONNX_THREADS` | `2` | threadovi za enkoder (upit je ~15 tokena) |
+| `VRHSUDRS_SEARCH_THREADS` | `min(8, jezgra)` | threadovi za KNN nad `vectors.i8` |
 
 Promena embedding modela automatski gradi vektore ispočetka pri sledećem `vrhsudrs index`.
 

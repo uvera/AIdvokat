@@ -93,16 +93,34 @@ class Conn(sqlite3.Connection):
     vec_ok: bool = False  # sqlite-vec extension loaded
 
 
-def connect(path: Path | None = None, *, vec: bool = True) -> Conn:
+def connect(path: Path | None = None, *, vec: bool = True, readonly: bool = False) -> Conn:
+    """Open the database.
+
+    `readonly=True` is for query-only processes such as the MCP server: it skips
+    the schema script (a write transaction on every connect, which on Windows
+    also means taking a write lock and touching the WAL on a server that only
+    reads) and opens the file with mode=ro so a read-only copy still works.
+    """
     path = path or config.DB_PATH
-    path.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(path, timeout=60, factory=Conn)
+    if readonly:
+        conn = sqlite3.connect(f"file:{path.as_posix()}?mode=ro", uri=True,
+                               timeout=60, factory=Conn, check_same_thread=False)
+    else:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        conn = sqlite3.connect(path, timeout=60, factory=Conn, check_same_thread=False)
     conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA journal_mode=WAL")
-    conn.execute("PRAGMA foreign_keys=ON")
-    conn.execute("PRAGMA synchronous=NORMAL")
+    # The DB is ~4 GB and read-mostly; the 2 MB default page cache means the hot
+    # FTS and vector pages are re-read from disk on nearly every query.
+    conn.execute("PRAGMA mmap_size=8589934592")
+    conn.execute("PRAGMA cache_size=-262144")   # 256 MB
+    conn.execute("PRAGMA temp_store=MEMORY")
+    if not readonly:
+        conn.execute("PRAGMA journal_mode=WAL")
+        conn.execute("PRAGMA foreign_keys=ON")
+        conn.execute("PRAGMA synchronous=NORMAL")
     conn.create_function("fold", 1, fold, deterministic=True)
-    conn.executescript(SCHEMA)
+    if not readonly:
+        conn.executescript(SCHEMA)
     if vec:
         try:
             import sqlite_vec
@@ -114,6 +132,34 @@ def connect(path: Path | None = None, *, vec: bool = True) -> Conn:
         except Exception:
             conn.vec_ok = False
     return conn
+
+
+def compress_text(s: str | None) -> bytes | None:
+    """zlib-compress a text column for the distributable database."""
+    import zlib
+
+    return None if s is None else zlib.compress(s.encode("utf-8"), 6)
+
+
+def row_text(row: sqlite3.Row | None, col: str = "text") -> str:
+    """Read a text column that may be stored compressed.
+
+    `vrhsudrs build-dist` replaces `text` with a zlib `textz` blob — Serbian
+    legal text compresses to 23-37%, which takes ~1.8 GB off the copy that ships
+    to Windows machines. Reading is a few microseconds for the handful of rows a
+    query touches.
+    """
+    if row is None:
+        return ""
+    keys = row.keys() if hasattr(row, "keys") else ()
+    if col in keys and row[col]:
+        return row[col]
+    zcol = f"{col}z"
+    if zcol in keys and row[zcol] is not None:
+        import zlib
+
+        return zlib.decompress(row[zcol]).decode("utf-8")
+    return ""
 
 
 def get_state(conn: sqlite3.Connection, key: str, default: str | None = None) -> str | None:

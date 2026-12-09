@@ -16,9 +16,12 @@ WORK="$OUT/.build"
 STAGE="$WORK/vrhsudrs"
 PIP="${PIP:-$REPO/.venv/bin/pip}"
 
-# pymupdf pulls in pymupdf4llm/pymupdf-layout, which drag along onnxruntime and
-# networkx (~60 MB). Only plain `pymupdf` is used, so they are pruned.
-PRUNE=(onnxruntime networkx pymupdf4llm pymupdf_layout PyWin32.chm)
+# pymupdf pulls in pymupdf4llm/pymupdf-layout, which drag along networkx. Only
+# plain `pymupdf` is used, so they are pruned. onnxruntime is NOT pruned any
+# more: it is the query encoder, and without it this bundle had no semantic
+# search at all (torch would have been ~1 GB; onnxruntime is ~15 MB and the
+# int8 ONNX model 118 MB).
+PRUNE=(networkx pymupdf4llm pymupdf_layout PyWin32.chm)
 
 echo ">> staging in $WORK"
 rm -rf "$WORK" && mkdir -p "$STAGE"/{lib,python,data,src} "$WORK/wheels"
@@ -32,7 +35,8 @@ echo ">> windows wheels"
 "$PIP" download --quiet --dest "$WORK/wheels" \
   --platform win_amd64 --python-version "${PY_VER%.*}" --only-binary=:all: \
   "httpx[http2]>=0.27" "selectolax>=0.3.21" "pymupdf>=1.24" "typer>=0.12" \
-  "mcp[cli]>=1.2,<2" "sqlite-vec>=0.1.6" pywin32
+  "mcp[cli]>=1.2,<2" "sqlite-vec>=0.1.6" pywin32 \
+  "numpy>=1.26" "onnxruntime>=1.17" "tokenizers>=0.15"
 for w in "$WORK"/wheels/*.whl; do unzip -qo "$w" -d "$STAGE/lib"; done
 
 for p in "${PRUNE[@]}"; do rm -rf "$STAGE"/lib/"$p" "$STAGE"/lib/"$p"-*.dist-info; done
@@ -44,10 +48,28 @@ rm -rf "$STAGE"/lib/pywin32-*.data
 printf 'python%s.zip\n.\n..\\lib\n..\\lib\\win32\n..\\lib\\win32\\lib\n..\\lib\\pythonwin\n..\\src\n' \
   "$PY_TAG" > "$STAGE/python/python$PY_TAG._pth"
 
-echo ">> source + database"
+echo ">> source + database + model + vectors"
 cp -r "$REPO/src/vrhsudrs" "$STAGE/src/"
 find "$STAGE/src" -name __pycache__ -type d -exec rm -rf {} +
-cp "$REPO/data/vrhsudrs.db" "$STAGE/data/"
+
+# Ship the slim copy built by `vrhsudrs build-dist` (contentless FTS, no vector
+# table, compressed text): ~1.1 GiB instead of the 4.33 GiB working database.
+DB="$REPO/data/vrhsudrs-dist.db"
+if [ ! -f "$DB" ]; then
+  echo "!! $DB missing - run: vrhsudrs build-dist" >&2
+  exit 1
+fi
+cp "$DB" "$STAGE/data/vrhsudrs.db"
+
+# The query encoder (int8 ONNX + tokenizer) and the int8 vector matrix that
+# replaces chunks_vec. Without both, semantic search silently degrades to BM25.
+for f in model vectors.i8 vectors.ids vectors.json; do
+  if [ ! -e "$REPO/data/$f" ]; then
+    echo "!! data/$f missing - run: vrhsudrs build-onnx && vrhsudrs build-vectors" >&2
+    exit 1
+  fi
+  cp -r "$REPO/data/$f" "$STAGE/data/"
+done
 cp "$REPO"/deploy/win/{vrhsudrs.cmd,INSTALIRAJ.cmd,obrisi.cmd,install.py,uninstall.py,PROCITAJ.txt} "$STAGE/"
 
 echo ">> windows sfx module"

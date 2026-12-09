@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "vrhsudrs": {
+      "command": "/home/dusan/projects/vrhsudrs/.venv/bin/vrhsudrs",
+      "args": ["serve-mcp"]
+    }
+  }
+}

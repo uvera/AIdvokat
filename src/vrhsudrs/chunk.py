@@ -100,10 +100,24 @@ def index_pending(conn: sqlite3.Connection, limit: int | None = None) -> int:
     """(Re)chunk documents whose text changed since last indexing; drop removed ones."""
     from .db import vec_table_exists
 
+    # The shipped copy (`vrhsudrs build-dist`) has a contentless FTS index and
+    # no vector table, so it cannot be incrementally reindexed: say so instead
+    # of failing later inside an FTS delete.
+    fts_sql = conn.execute(
+        "SELECT sql FROM sqlite_master WHERE name='chunks_fts'").fetchone()
+    if fts_sql and "content=''" in (fts_sql[0] or ""):
+        raise RuntimeError(
+            "this is a distribution database (build-dist): it is a read-only "
+            "snapshot and cannot be reindexed. Sync against the working "
+            "database and build a new distribution copy.")
+
     vec = getattr(conn, "vec_ok", False) and vec_table_exists(conn)
 
+    # Every chunk must belong to a status='ok' document: search.py relies on that
+    # invariant to drop the documents join from the keyword hot path. Drop chunks
+    # of anything that left 'ok', not just 'removed'.
     for (doc_id,) in conn.execute(
-            "SELECT id FROM documents WHERE status='removed' AND indexed_hash IS NOT NULL").fetchall():
+            "SELECT id FROM documents WHERE status!='ok' AND indexed_hash IS NOT NULL").fetchall():
         delete_chunks(conn, doc_id, vec)
         conn.execute("UPDATE documents SET indexed_hash=NULL WHERE id=?", (doc_id,))
     conn.commit()

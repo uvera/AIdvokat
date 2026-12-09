@@ -154,9 +154,10 @@ def eval_cmd(
     k: int = typer.Option(10, "-k", "--k"),
     prefetch_first: bool = typer.Option(False, "--prefetch", help="first fetch each query's 'prefetch' topic"),
     max_per_court: int = typer.Option(50),
+    repeats: int = typer.Option(3, help="searches per query/mode; fastest is reported"),
     as_json: bool = typer.Option(False, "--json"),
 ) -> None:
-    """Score retrieval on the reference queries (p@k, recall@k, rank of first relevant hit)."""
+    """Score and time retrieval on the reference queries (p@k, recall@k, p50/p95 latency)."""
     from . import evaluate as E
 
     queries = E.load(file) if file else E.load()
@@ -173,22 +174,88 @@ def eval_cmd(
                 prefetch_keywords(client, conn, q["prefetch"], ALL_COURTS, max_per_court)
         client.close()
         _index(conn, True)
-    rep = E.run(conn, queries, k)
+    rep = E.run(conn, queries, k, repeats=repeats)
+    summary = E.summarize(rep)
     if as_json:
-        typer.echo(json.dumps(rep, ensure_ascii=False, indent=2))
+        typer.echo(json.dumps({"queries": rep, "summary": summary},
+                              ensure_ascii=False, indent=2))
         return
     for r in rep:
         typer.echo(f"\n{r['id']}  ({r['relevant_in_db']} relevant docs in DB)\n  q: {r['query']}")
         for mode in ("hybrid", "keyword", "semantic"):
             m = r[mode]
-            typer.echo(f"  {mode:8} p@{k}={m['p@k']:<4} recall@{k}={m['recall@k']}  "
-                       f"first_hit={m['first_hit_rank']}  top={m['top']}")
+            typer.echo(f"  {mode:8} p@{k}={m['p@k']:<4} recall@{k}={str(m['recall@k']):<5} "
+                       f"{m['ms']:>8.1f} ms  first_hit={m['first_hit_rank']}  top={m['top']}")
+    typer.echo("\nsummary")
+    for mode, s in summary.items():
+        typer.echo(f"  {mode:8} p@{k}={s['p@k']:<6} recall@{k}={str(s['recall@k']):<6} "
+                   f"p50={s['ms_p50']:>8.1f} ms  p95={s['ms_p95']:>8.1f} ms  "
+                   f"max={s['ms_max']:>8.1f} ms")
 
 
 @app.command("index")
 def index_cmd(embed: bool = typer.Option(True)) -> None:
     """Chunk new/changed documents into the FTS index (and embed if installed)."""
     _index(db.connect(), embed)
+
+
+@app.command("build-dist")
+def build_dist_cmd(
+    out: Optional[Path] = typer.Option(None, help="default data/vrhsudrs-dist.db"),
+    compress: bool = typer.Option(True, help="zlib the text columns (~1.8 GB smaller)"),
+) -> None:
+    """Build the slim read-only database copy that ships to end users."""
+    import logging
+
+    from . import dist
+
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    path = dist.build(dst=out, compress=compress)
+    typer.echo(f"{path} ({path.stat().st_size / 2**30:.2f} GiB)")
+
+
+@app.command("build-onnx")
+def build_onnx_cmd(
+    model: Optional[str] = typer.Option(None, help=f"default {config.EMBED_MODEL}"),
+    quantize: bool = typer.Option(True, help="int8 dynamic quantization (~4x smaller)"),
+) -> None:
+    """Export the embedding model to data/model/ as ONNX — the query encoder."""
+    from . import embed
+
+    name = model or config.EMBED_MODEL
+    path = embed.export_onnx(name, quantize=quantize)
+    typer.echo(f"{path} ({path.stat().st_size / 1e6:.0f} MB)")
+
+    # The stored index came from the torch weights; a query encoder that drifts
+    # from them silently degrades every semantic search.
+    import numpy as np
+
+    probe = ["upad u šaht naknada štete", "otkaz ugovora o radu zbog tehnološkog viška",
+             "naknada nematerijalne štete za pretrpljeni strah"]
+    a = np.array(embed.encode(probe, name, query=True, prefer_onnx=False))
+    b = np.array(embed.encode(probe, name, query=True, prefer_onnx=True))
+    cos = (a * b).sum(1)
+    typer.echo(f"cosine(torch, onnx) min={cos.min():.5f} mean={cos.mean():.5f}")
+    if cos.min() < 0.99:
+        typer.secho(f"WARNING: cosine {cos.min():.4f} < 0.99 — the ONNX encoder drifts "
+                    f"from the weights that built the index. Re-run with --no-quantize.",
+                    fg="red")
+        raise typer.Exit(1)
+
+
+@app.command("build-vectors")
+def build_vectors_cmd() -> None:
+    """Quantize chunks_vec into data/vectors.i8 — the matrix the server searches."""
+    from . import vectors
+    from .db import get_state
+
+    conn = db.connect()
+    model = get_state(conn, "embed_model")
+    if not model:
+        raise typer.BadParameter("no embed_model in state; run `vrhsudrs index` first")
+    n = vectors.build(conn, model)
+    vp, ip, _ = vectors.paths()
+    typer.echo(f"{n} vectors, {vp.stat().st_size / 1e6:.0f} MB -> {vp}")
 
 
 @app.command()
@@ -403,6 +470,53 @@ def serve_mcp(http: Optional[str] = typer.Option(
     from .mcp_server import run
 
     run(http)
+
+
+@app.command()
+def bench(
+    query: str = typer.Option("otkaz ugovora o radu zbog tehnološkog viška", help="query to time"),
+    k: int = typer.Option(10, "-k", "--k"),
+    repeats: int = typer.Option(5, help="warm searches per mode"),
+    cold: bool = typer.Option(True, help="also time a first search in a fresh process"),
+) -> None:
+    """Time the search path: cold first query (fresh process) and warm steady state."""
+    import statistics
+    import subprocess
+    import sys
+    import time
+
+    if cold:
+        # A fresh interpreter is the only honest way to see what the MCP client's
+        # very first search_case_law call pays: imports, model load, page faults.
+        code = (
+            "import time,sys;t0=time.perf_counter();"
+            "from vrhsudrs import db;from vrhsudrs.search import search;"
+            "c=db.connect();t1=time.perf_counter();"
+            f"search(c,{query!r},{k},mode='hybrid');t2=time.perf_counter();"
+            "print(f'{(t1-t0)*1000:.0f} {(t2-t1)*1000:.0f}')"
+        )
+        t0 = time.perf_counter()
+        p = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
+        total = (time.perf_counter() - t0) * 1000
+        if p.returncode == 0 and p.stdout.strip():
+            imp, first = (float(x) for x in p.stdout.split()[-2:])
+            typer.echo(f"cold  import+connect {imp:8.0f} ms   first search {first:8.0f} ms"
+                       f"   (process total {total:.0f} ms)")
+        else:
+            typer.echo(f"cold  FAILED: {(p.stderr or p.stdout).strip().splitlines()[-1:]}")
+
+    from .search import search as do
+
+    conn = db.connect()
+    for mode in ("keyword", "semantic", "hybrid"):
+        times = []
+        n = 0
+        for _ in range(max(1, repeats)):
+            t = time.perf_counter()
+            n = len(do(conn, query, k, mode=mode))
+            times.append((time.perf_counter() - t) * 1000)
+        typer.echo(f"warm  {mode:8} min {min(times):8.1f} ms   median "
+                   f"{statistics.median(times):8.1f} ms   max {max(times):8.1f} ms   rows={n}")
 
 
 if __name__ == "__main__":

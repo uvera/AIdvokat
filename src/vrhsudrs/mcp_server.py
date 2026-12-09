@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import sqlite3
+import threading
 from typing import Literal
 
 from mcp.server.fastmcp import FastMCP
@@ -34,14 +35,21 @@ INSTRUCTIONS = """\
 
 mcp = FastMCP("vrhsudrs", instructions=INSTRUCTIONS)
 
-_conn: sqlite3.Connection | None = None
+_local = threading.local()
 
 
 def conn() -> sqlite3.Connection:
-    global _conn
-    if _conn is None:
-        _conn = db.connect()
-    return _conn
+    """One read-only connection per thread.
+
+    FastMCP runs sync tool functions via anyio.to_thread, so a single shared
+    sqlite3.Connection was being used from several threads. Read-only
+    connections are cheap and take no locks, so a connection per thread avoids
+    both the crash and any contention.
+    """
+    c = getattr(_local, "conn", None)
+    if c is None:
+        c = _local.conn = db.connect(readonly=True)
+    return c
 
 
 Kind = Literal["decision", "bulletin", "legal_position", "sentence", "harmonization",
@@ -94,7 +102,7 @@ def get_document(id: int | None = None, case_no: str | None = None,
     d = S.get_document(conn(), id=id, case_no=case_no)
     if d is None:
         return {"error": "not found"}
-    text = d["text"] or ""
+    text = db.row_text(d)
     return {
         "id": d["id"], "kind": d["kind"], "title": d["title"], "case_no": d["case_no"],
         "court": COURTS.get(d["court"] or ""), "matter": d["matter"],
@@ -239,7 +247,25 @@ Postupak:
 """
 
 
+def _warm() -> None:
+    """Pay the encoder load and the first page faults before a user waits on them."""
+    from . import config, embed, vectors
+    from .db import get_state
+
+    try:
+        c = conn()
+        model = get_state(c, "embed_model") or config.EMBED_MODEL
+        if embed.available(model):
+            embed.warm(model)
+        if vectors.available(model):
+            vectors.index()
+        search_case_law("naknada štete", k=1, mode="keyword")
+    except Exception:  # noqa: BLE001 — never let warm-up stop the server
+        pass
+
+
 def run(http: str | None = None) -> None:
+    threading.Thread(target=_warm, name="vrhsudrs-warm", daemon=True).start()
     if http:
         host, _, port = http.rpartition(":")
         mcp.settings.host = host or "127.0.0.1"

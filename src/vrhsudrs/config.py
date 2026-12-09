@@ -6,7 +6,25 @@ from pathlib import Path
 BASE_URL = "https://www.vrh.sud.rs"
 
 _PROJECT_ROOT = Path(__file__).resolve().parents[2]
-DATA_DIR = Path(os.environ.get("VRHSUDRS_DATA", _PROJECT_ROOT / "data"))
+
+
+def _default_data_dir() -> Path:
+    """data/ next to the source tree, or next to the bundle on Windows.
+
+    In the Windows bundle the package lives at <home>/src/vrhsudrs, so
+    parents[2] is <home>/src and the sibling data/ is one level up. install.py
+    sets VRHSUDRS_DATA explicitly; this keeps `vrhsudrs.cmd` working if it does
+    not.
+    """
+    if (_PROJECT_ROOT / "data").is_dir():
+        return _PROJECT_ROOT / "data"
+    if (_PROJECT_ROOT.parent / "data").is_dir():
+        return _PROJECT_ROOT.parent / "data"
+    return _PROJECT_ROOT / "data"
+
+
+DATA_DIR = Path(os.environ["VRHSUDRS_DATA"]) if os.environ.get("VRHSUDRS_DATA") \
+    else _default_data_dir()
 DB_PATH = DATA_DIR / "vrhsudrs.db"
 PDF_DIR = DATA_DIR / "pdf"
 

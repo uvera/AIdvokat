@@ -83,7 +83,41 @@ def test_chunking_overlap_and_size():
 
 def test_query_terms():
     t = query_terms("Otkaz ugovora o radu")
-    assert t == ["otka*", "ugovo*", "rad*"]
+    assert t == ["otka*", "ugovo*", "radu*"]
+
+
+def test_query_terms_never_stems_below_four_chars():
+    # 'saht' used to become 'sah*', which matched sahrana and šahisti; 'radu'
+    # became 'rad*', which matched 239k of 492k chunks.
+    assert query_terms("šaht") == ["saht*"]
+    assert query_terms("рев") == ["rev"]        # 3 chars: kept whole, no prefix
+    assert query_terms("revizioni") == ["revizio*"]
+    assert all(len(t.rstrip("*")) >= 4 for t in query_terms("upad u šaht naknada štete"))
+
+
+def test_query_terms_drops_noise_words():
+    assert "zbog" not in " ".join(query_terms("otkaz zbog bolovanja"))
+    assert query_terms("otkaz zbog bolovanja") == ["otka*", "bolovan*"]
+
+
+def test_parse_query_keeps_quoted_phrases():
+    from vrhsudrs.search import match_exprs, parse_query
+
+    phrases, terms = parse_query('"revizioni šaht"')
+    assert phrases == ["revizioni saht"]
+    assert terms == []
+    assert match_exprs(phrases, terms) == ['"revizioni saht"']
+
+    phrases, terms = parse_query('"revizioni šaht" naknada štete')
+    assert phrases == ["revizioni saht"]
+    assert terms == ["nakna*", "stet*"]
+    assert match_exprs(phrases, terms) == ['"revizioni saht"', "nakna*", "stet*"]
+
+
+def test_parse_query_cyrillic_phrase_folds_to_latin():
+    from vrhsudrs.search import parse_query
+
+    assert parse_query('"ревизиони шахт"')[0] == ["revizioni saht"]
 
 
 # ------------------------------------------------------------ laws + templates
